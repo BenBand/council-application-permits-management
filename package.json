@@ -1,0 +1,28 @@
+{
+  "name": "council-applications-permits-management-system",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "body-parser": "^2.4.0",
+    "bootstrap": "^5.3.9",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "sequelize": "^6.37.8",
+    "sqlite3": "^6.0.1",
+    "vite": "^8.4.4"
+  }
+}
