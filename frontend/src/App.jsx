@@ -479,6 +479,48 @@ const SitesList = () => {
   return (<div className="py-4"><h2>Sites List</h2><table className="table table-sm"><thead><tr><th>Name</th><th>Type</th><th>Ward</th></tr></thead><tbody>{sites.map((s, i) => <tr key={s.id}><td>{s.name}</td><td>{s.type}</td><td>{s.ward}</td></tr>)}</tbody></table></div>);
 };
 
+const SiteForm = () => {
+  const [form, setForm] = useState({ name: '', type: 'land_parcel', locationGPS: '', boundaryGeojson: '', description: '', ward: '', township: '' });
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/api/sites`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        navigate('/sites');
+      } else {
+        setError(data.error || 'Failed');
+      }
+    } catch { setError('Failed to add site'); }
+  };
+
+  if (error) return <div className="py-4 text-danger">{error}</div>;
+
+  return (
+    <div className="py-4">
+      <h2>Add Site</h2>
+      <form onSubmit={handleSubmit} className="row g-3 mb-4">
+        <div className="col-md-6"><label className="form-label">Name</label><input type="text" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
+        <div className="col-md-6"><label className="form-label">Type</label><select className="form-select" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}><option value="land_parcel">Land Parcel</option><option value="billboard">Billboard</option><option value="kiosk">Kiosk</option><option value="market_stall">Market Stall</option><option value="business_premises">Business Premises</option></select></div>
+        <div className="col-12"><label className="form-label">Location (GPS)</label><input type="text" className="form-control" value={form.locationGPS} onChange={(e) => setForm({ ...form, locationGPS: e.target.value })} placeholder="lat,lng" /></div>
+        <div className="col-12"><label className="form-label">Description</label><textarea className="form-control" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Ward</label><input type="text" className="form-control" value={form.ward} onChange={(e) => setForm({ ...form, ward: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Township</label><input type="text" className="form-control" value={form.township} onChange={(e) => setForm({ ...form, township: e.target.value })} /></div>
+        <div className="col-12"><button className="btn btn-primary w-100">Save Site</button></div>
+      </form>
+    </div>
+  );
+};
+
 const InspectionsList = () => {
   const [inspections, setInspections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -492,6 +534,49 @@ const InspectionsList = () => {
   return (<div className="py-4"><h2>Inspections List</h2><table className="table table-sm"><thead><tr><th>Site</th><th>Inspector</th><th>Status</th></tr></thead><tbody>{inspections.map((i, ix) => <tr key={i.id}><td>{i.siteId ? 'Site' : '—'}</td><td>{i.inspectorId ? 'Inspector' : '—'}</td><td>{i.status}</td></tr>)}</tbody></table></div>);
 };
 
+const InspectionForm = () => {
+  const [form, setForm] = useState({ siteId: '', inspectionDate: '', gpsCoordinates: '', photographs: [], boundarySketch: '', findings: '', recommendation: '', conditions: '', validityPeriod: '' });
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/api/inspections`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        navigate('/inspections');
+      } else {
+        setError(data.error || 'Failed');
+      }
+    } catch { setError('Failed to add inspection'); }
+  };
+
+  if (error) return <div className="py-4 text-danger">{error}</div>;
+
+  return (
+    <div className="py-4">
+      <h2>Add Inspection</h2>
+      <form onSubmit={handleSubmit} className="row g-3 mb-4">
+        <div className="col-md-6"><label className="form-label">Site ID</label><input type="text" className="form-control" value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} required /></div>
+        <div className="col-md-6"><label className="form-label">Inspection Date</label><input type="date" className="form-control" value={form.inspectionDate} onChange={(e) => setForm({ ...form, inspectionDate: e.target.value })} required /></div>
+        <div className="col-12"><label className="form-label">GPS Coordinates</label><input type="text" className="form-control" value={form.gpsCoordinates} onChange={(e) => setForm({ ...form, gpsCoordinates: e.target.value })} placeholder="lat,lng" /></div>
+        <div className="col-12"><label className="form-label">Findings</label><textarea className="form-control" value={form.findings} onChange={(e) => setForm({ ...form, findings: e.target.value })} /></div>
+        <div className="col-12"><label className="form-label">Recommendation</label><input type="text" className="form-control" value={form.recommendation} onChange={(e) => setForm({ ...form, recommendation: e.target.value })} /></div>
+        <div className="col-12"><label className="form-label">Conditions</label><textarea className="form-control" value={form.conditions} onChange={(e) => setForm({ ...form, conditions: e.target.value })} /></div>
+        <div className="col-12"><label className="form-label">Validity Period</label><input type="text" className="form-control" value={form.validityPeriod} onChange={(e) => setForm({ ...form, validityPeriod: e.target.value })} /></div>
+        <div className="col-12"><button className="btn btn-primary w-100">Save Inspection</button></div>
+      </form>
+    </div>
+  );
+};
+
 const StagesList = () => {
   const [stages, setStages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -503,6 +588,46 @@ const StagesList = () => {
 
   if (loading) return <div className="py-4">Loading...</div>;
   return (<div className="py-4"><h2>Stages List</h2><table className="table table-sm"><thead><tr><th>Application</th><th>Name</th><th>Status</th></tr></thead><tbody>{stages.map((s, ix) => <tr key={s.id}><td>{s.applicationId ? 'App' : '—'}</td><td>{s.name}</td><td>{s.status}</td></tr>)}</tbody></table></div>);
+};
+
+const StageForm = () => {
+  const [form, setForm] = useState({ applicationId: '', name: '', description: '', targetDays: '' });
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/api/stages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        navigate('/stages');
+      } else {
+        setError(data.error || 'Failed');
+      }
+    } catch { setError('Failed to add stage'); }
+  };
+
+  if (error) return <div className="py-4 text-danger">{error}</div>;
+
+  return (
+    <div className="py-4">
+      <h2>Add Stage</h2>
+      <form onSubmit={handleSubmit} className="row g-3 mb-4">
+        <div className="col-md-6"><label className="form-label">Application ID</label><input type="text" className="form-control" value={form.applicationId} onChange={(e) => setForm({ ...form, applicationId: e.target.value })} required /></div>
+        <div className="col-md-6"><label className="form-label">Name</label><input type="text" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
+        <div className="col-12"><label className="form-label">Description</label><textarea className="form-control" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Target Days</label><input type="number" className="form-control" value={form.targetDays} onChange={(e) => setForm({ ...form, targetDays: e.target.value })} /></div>
+        <div className="col-12"><button className="btn btn-primary w-100">Save Stage</button></div>
+      </form>
+    </div>
+  );
 };
 
 const CaseNotesList = () => {
