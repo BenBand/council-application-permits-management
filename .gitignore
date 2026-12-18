@@ -26,9 +26,6 @@ build/
 *.pid
 *.seed
 
-# Render
-render.yaml
-
 # JWT secrets and tokens
 *.pem
 *.key

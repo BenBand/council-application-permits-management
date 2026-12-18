@@ -10,11 +10,17 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: path.join(__dirname, 'database', 'council.db'),
-  logging: false,
-});
+const sequelize = process.env.DATABASE_URL
+  ? new Sequelize(process.env.DATABASE_URL, {
+      dialect: 'postgres',
+      logging: false,
+      dialectOptions: { ssl: { require: true, rejectUnauthorized: false } },
+    })
+  : new Sequelize({
+      dialect: 'sqlite',
+      storage: path.join(__dirname, 'database', 'council.db'),
+      logging: false,
+    });
 
 const User = sequelize.define('User', {
   name: { type: DataTypes.STRING, allowNull: false },
