@@ -5,6 +5,11 @@ export default defineConfig({
   root: import.meta.dirname,
   plugins: [react()],
   base: './',
+  server: {
+    proxy: {
+      '/api': 'http://localhost:5000',
+    },
+  },
   css: {
     preprocessorOptions: {
       scss: {

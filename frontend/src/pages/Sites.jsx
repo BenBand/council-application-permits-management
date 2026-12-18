@@ -23,7 +23,7 @@ const Sites = () => {
   }, [get]);
 
   return (
-    <React.Fragment>
+    <>
       <Button variant="primary" style={{ width: '100%' }}>
         Register New Site
       </Button>
@@ -56,7 +56,7 @@ const Sites = () => {
           </tbody>
         </Table>
       )}
-    </React.Fragment>
+    </>
   );
 };
 

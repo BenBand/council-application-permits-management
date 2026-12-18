@@ -37,7 +37,7 @@ const Permits = () => {
   };
 
   return (
-    <React.Fragment>
+    <>
       <Button variant="primary" style={{ width: '100%' }}>
         Issue New Permit
       </Button>
@@ -87,7 +87,7 @@ const Permits = () => {
           </tbody>
         </Table>
       )}
-    </React.Fragment>
+    </>
   );
 };
 

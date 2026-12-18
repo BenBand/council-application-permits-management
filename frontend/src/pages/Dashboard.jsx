@@ -33,7 +33,6 @@ const Dashboard = () => {
 
   const handleSubmit = async (e, applicationData) => {
     e.preventDefault();
-    const { loading: postLoading } = useApi();
     const result = await post('/applications', applicationData);
     if (result.error) {
       addNotification(result.error, 'error');
