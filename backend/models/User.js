@@ -1,15 +1,6 @@
-const { Sequelize, DataTypes } = require('sequelize');
+const { DataTypes } = require('sequelize');
 const bcrypt = require('bcrypt');
-const path = require('path');
-require('dotenv').config();
-
-const usePostgres = process.env.DB_DIALECT === 'postgres' || process.env.DATABASE_URL?.includes('postgres');
-
-const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: path.join(__dirname, '..', '..', 'database', 'council.db'),
-  logging: false,
-});
+const sequelize = require('./index');
 
 const User = sequelize.define('User', {
   id: {

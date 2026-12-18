@@ -10,18 +10,7 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Initialize Sequelize - use postgres if DATABASE_URL provided, otherwise sqlite
-const sequelize = process.env.DATABASE_URL
-  ? new Sequelize(process.env.DATABASE_URL, {
-      dialect: 'postgres',
-      logging: false,
-      dialectOptions: { ssl: { require: true, rejectUnauthorized: false } },
-    })
-  : new Sequelize({
-      dialect: 'sqlite',
-      storage: path.join(__dirname, 'database', 'council.db'),
-      logging: false,
-    });
+const sequelize = require('./models/index');
 
 // Import all models from backend/models/ - each creates its own sequelize instance
 const User = require('./models/User');
