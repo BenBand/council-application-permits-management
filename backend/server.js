@@ -23,7 +23,6 @@ const Applicant = require('./models/Applicant');
 const Document = require('./models/Document');
 const FeeSchedule = require('./models/FeeSchedule');
 const Inspection = require('./models/Inspection');
-const Payment = require('./models/Payment');
 const Site = require('./models/Site');
 const Stage = require('./models/Stage');
 const CaseNote = require('./models/CaseNote');
@@ -78,12 +77,6 @@ Inspection.belongsTo(Site, { foreignKey: 'siteId' });
 Site.hasMany(Inspection, { foreignKey: 'siteId' });
 Inspection.belongsTo(User, { foreignKey: 'inspectorId' });
 User.hasMany(Inspection, { foreignKey: 'inspectorId' });
-
-// Payment belongs to Application and optionally Permit
-Payment.belongsTo(Application, { foreignKey: 'applicationId' });
-Application.hasMany(Payment, { foreignKey: 'applicationId' });
-Payment.belongsTo(Permit, { foreignKey: 'permitId' });
-Permit.hasMany(Payment, { foreignKey: 'permitId' });
 
 // Stage belongs to Application
 Application.hasMany(Stage, { foreignKey: 'applicationId' });
@@ -313,28 +306,7 @@ app.post('/api/fee-schedules', authenticateToken, async (req, res) => {
   }
 });
 
-// --- Payment Routes ---
-
-app.get('/api/payments', authenticateToken, async (req, res) => {
-  try {
-    const payments = await Payment.findAll({ where: { userId: req.user.id } });
-    res.json(payments);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-app.post('/api/payments', authenticateToken, async (req, res) => {
-  try {
-    const { applicationId, permitId, amount, paymentMethod, receiptNumber } = req.body;
-    const payment = await Payment.create({
-      applicationId, permitId, amount, paymentMethod, receiptNumber, status: 'pending'
-    });
-    res.status(201).json(payment);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+// --- Payment Routes (disabled - not implemented) ---
 
 // --- Site Routes ---
 

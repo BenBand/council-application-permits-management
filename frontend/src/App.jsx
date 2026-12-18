@@ -93,10 +93,6 @@ const App = () => {
         <Route path="/fee-schedules" element={<FeeSchedulesList />} />
         <Route path="/fee-schedules/new" element={<FeeScheduleForm />} />
 
-        {/* Payment routes */}
-        <Route path="/payments" element={<PaymentsList />} />
-        <Route path="/payments/new" element={<PaymentForm />} />
-
         {/* Document routes */}
         <Route path="/documents" element={<DocumentsList />} />
         <Route path="/documents/new" element={<DocumentForm />} />
@@ -361,7 +357,7 @@ const Dashboard = ({ user }) => {
         </div>
       </div>
 
-      <div className="card">
+      <div className="card mb-4">
         <div className="card-header"><strong>Permits</strong></div>
         <div className="card-body p-0">
           <table className="table table-sm mb-0">
@@ -382,6 +378,18 @@ const Dashboard = ({ user }) => {
               {permits.length === 0 && <tr><td colSpan="4" className="text-center text-muted">No permits yet</td></tr>}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div className="card mb-4">
+        <div className="card-header"><strong>Supported Payment Methods</strong></div>
+        <div className="card-body p-4 text-center">
+          <div className="d-flex justify-content-center gap-4">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Airtel_logo.svg/1200px-Airtel_logo.svg.png" alt="Airtel" width="60" height="60" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Zamtel_logo.svg/1200px-Zamtel_logo.svg.png" alt="Zamtel" width="60" height="60" />
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/MTN_Group_Logo.svg/1200px-MTN_Group_Logo.svg.png" alt="MTN" width="60" height="60" />
+          </div>
+          <p className="text-muted small mt-2">Airtel Money, Zamtel, and MTN Mobile Money are supported for permit payments.</p>
         </div>
       </div>
     </div>
@@ -709,19 +717,6 @@ const FeeScheduleForm = () => {
       </form>
     </div>
   );
-};
-
-const PaymentsList = () => {
-  const [payments, setPayments] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  React.useEffect(() => {
-    const token = localStorage.getItem('token');
-    fetch(`${API}/api/payments`).then(r => r.json()).then(d => { setPayments(d); setLoading(false); }).catch(() => setLoading(false));
-  }, []);
-
-  if (loading) return <div className="py-4">Loading...</div>;
-  return (<div className="py-4"><h2>Payments</h2><table className="table table-sm"><thead><tr><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody>{payments.map((p, ix) => <tr key={p.id}><td>{p.amount} ZMW</td><td>{p.paymentMethod}</td><td>{p.status}</td></tr>)}</tbody></table></div>);
 };
 
 const DocumentsList = () => {
