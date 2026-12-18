@@ -27,10 +27,10 @@
     "react-bootstrap": "^2.10.4",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.1.0",
-    "sequelize": "^6.37.5",
-    "vite": "^5.4.11"
+    "sequelize": "^6.37.5"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "vite": "^5.4.11"
   }
 }
