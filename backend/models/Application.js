@@ -30,7 +30,7 @@ const Application = sequelize.define('Application', {
     type: DataTypes.STRING,
   },
   locationGPS: {
-    type: DataTypes.GEOMETRY('POINT', 4326),
+    type: DataTypes.STRING,
   },
   description: {
     type: DataTypes.TEXT,

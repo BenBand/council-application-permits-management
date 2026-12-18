@@ -20,7 +20,7 @@ const Inspection = sequelize.define('Inspection', {
     allowNull: false,
   },
   gpsCoordinates: {
-    type: DataTypes.GEOMETRY('POINT', 4326),
+    type: DataTypes.STRING,
   },
   photographs: {
     type: DataTypes.ARRAY(DataTypes.STRING),

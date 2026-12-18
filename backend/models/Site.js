@@ -16,7 +16,7 @@ const Site = sequelize.define('Site', {
     allowNull: false,
   },
   locationGPS: {
-    type: DataTypes.GEOMETRY('POINT', 4326),
+    type: DataTypes.STRING,
   },
   boundaryGeojson: {
     type: DataTypes.TEXT,
