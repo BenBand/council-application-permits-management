@@ -3,34 +3,34 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-"scripts": {
+  "scripts": {
     "dev": "concurrently \"node backend/server.js\" \"npx -y vite --host --config frontend/vite.config.mjs\"",
     "build": "vite build --config frontend/vite.config.mjs",
     "start": "node backend/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
-},
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@vitejs/plugin-react": "^6.3.1",
-    "bcrypt": "^6.0.0",
-    "body-parser": "^2.4.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "bcrypt": "^5.1.1",
+    "body-parser": "^1.20.3",
     "bootstrap": "^5.3.9",
     "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "pg": "^8.23.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
     "react": "^19.3.1",
-    "react-bootstrap": "^2.10.0",
+    "react-bootstrap": "^2.10.4",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7",
-    "sequelize": "^6.37.8",
-    "vite": "^8.4.4"
+    "react-router-dom": "^7.1.0",
+    "sequelize": "^6.37.5",
+    "vite": "^5.4.11"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "concurrently": "^9.1.2"
   }
 }

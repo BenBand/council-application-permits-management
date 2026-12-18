@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
-const { Sequelize, DataTypes } = require('sequelize');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const path = require('path');
@@ -11,6 +10,10 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 const sequelize = require('./models/index');
+
+app.use(cors());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
 // Import all models from backend/models/ - each creates its own sequelize instance
 const User = require('./models/User');
@@ -93,11 +96,15 @@ CaseNote.belongsTo(User, { foreignKey: 'userId' });
 
 // Committee has many? (no direct FK in schema, but we can set up for completeness)
 
-// Sync database
+// Sync database and start server
 sequelize.sync().then(() => {
   console.log('Database synced successfully');
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 }).catch(err => {
   console.error('Database sync error:', err);
+  process.exit(1);
 });
 
 // ===== API ROUTES =====
