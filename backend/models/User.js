@@ -1,5 +1,15 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../models/index');
+const { Sequelize, DataTypes } = require('sequelize');
+const bcrypt = require('bcrypt');
+const path = require('path');
+require('dotenv').config();
+
+const usePostgres = process.env.DB_DIALECT === 'postgres' || process.env.DATABASE_URL?.includes('postgres');
+
+const sequelize = new Sequelize({
+  dialect: 'sqlite',
+  storage: path.join(__dirname, '..', '..', 'database', 'council.db'),
+  logging: false,
+});
 
 const User = sequelize.define('User', {
   id: {
@@ -37,5 +47,9 @@ const User = sequelize.define('User', {
     defaultValue: DataTypes.NOW,
   },
 });
+
+User.prototype.matchPassword = async function (enteredPassword) {
+  return await bcrypt.compare(enteredPassword, this.password);
+};
 
 module.exports = User;
