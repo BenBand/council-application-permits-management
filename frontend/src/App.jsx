@@ -719,6 +719,47 @@ const FeeScheduleForm = () => {
   );
 };
 
+const DocumentForm = () => {
+  const [form, setForm] = useState({ name: '', type: '', url: '', relatedTo: 'application', relatedId: '' });
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/api/documents`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        navigate('/documents');
+      } else {
+        setError(data.error || 'Failed');
+      }
+    } catch { setError('Failed to add document'); }
+  };
+
+  if (error) return <div className="py-4 text-danger">{error}</div>;
+
+  return (
+    <div className="py-4">
+      <h2>Add Document</h2>
+      <form onSubmit={handleSubmit} className="row g-3 mb-4">
+        <div className="col-md-6"><label className="form-label">Name</label><input type="text" className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
+        <div className="col-md-6"><label className="form-label">Type</label><select className="form-select" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}><option value="application_form">Application Form</option><option value="site_plan">Site Plan</option><option value="title_deed">Title Deed</option><option value="id_copy">ID Copy</option><option value="other">Other</option></select></div>
+        <div className="col-12"><label className="form-label">URL</label><input type="text" className="form-control" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Related To</label><select className="form-select" value={form.relatedTo} onChange={(e) => setForm({ ...form, relatedTo: e.target.value })}><option value="application">Application</option><option value="permit">Permit</option></select></div>
+        <div className="col-md-6"><label className="form-label">Related ID</label><input type="text" className="form-control" value={form.relatedId} onChange={(e) => setForm({ ...form, relatedId: e.target.value })} /></div>
+        <div className="col-12"><button className="btn btn-primary w-100">Save Document</button></div>
+      </form>
+    </div>
+  );
+};
+
 const DocumentsList = () => {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
