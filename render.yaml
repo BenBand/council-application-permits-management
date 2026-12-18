@@ -18,3 +18,5 @@ services:
         value: '10'
       - key: DB_DIALECT
         value: postgres
+      - key: DATABASE_URL
+        from: RENDER_POSTGRES_URL
