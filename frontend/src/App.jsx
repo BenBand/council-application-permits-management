@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, Link } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate, Link } from 'react-router-dom';
 
 const API = '/api';
 
@@ -30,8 +30,7 @@ const App = () => {
   const requireAuth = (el) => (user ? el : <Navigate to="/login" replace />);
 
   return (
-    <Router>
-      <div className="min-vh-100">
+    <div className="min-vh-100">
         <nav className="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
           <div className="container-fluid">
             <Link to="/" className="navbar-brand">Council Permits</Link>
@@ -57,7 +56,6 @@ const App = () => {
           <Route path="/" element={requireAuth(<Dashboard user={user} />)} />
         </Routes>
       </div>
-    </Router>
   );
 };
 
