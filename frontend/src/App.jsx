@@ -669,6 +669,48 @@ const FeeSchedulesList = () => {
   return (<div className="py-4"><h2>Fee Schedules</h2><table className="table table-sm"><thead><tr><th>Type</th><th>Category</th><th>Amount</th></tr></thead><tbody>{feeSchedules.map((f, ix) => <tr key={f.id}><td>{f.applicationType}</td><td>{f.category}</td><td>{f.feeAmount} ZMW</td></tr>)}</tbody></table></div>);
 };
 
+const FeeScheduleForm = () => {
+  const [form, setForm] = useState({ applicationType: '', category: '', feeAmount: '', currency: 'ZMW', description: '', isActive: true });
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/api/fee-schedules`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        navigate('/fee-schedules');
+      } else {
+        setError(data.error || 'Failed');
+      }
+    } catch { setError('Failed to add fee schedule'); }
+  };
+
+  if (error) return <div className="py-4 text-danger">{error}</div>;
+
+  return (
+    <div className="py-4">
+      <h2>Add Fee Schedule</h2>
+      <form onSubmit={handleSubmit} className="row g-3 mb-4">
+        <div className="col-md-6"><label className="form-label">Application Type</label><input type="text" className="form-control" value={form.applicationType} onChange={(e) => setForm({ ...form, applicationType: e.target.value })} required /></div>
+        <div className="col-md-6"><label className="form-label">Category</label><input type="text" className="form-control" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Fee Amount</label><input type="number" step="0.01" className="form-control" value={form.feeAmount} onChange={(e) => setForm({ ...form, feeAmount: e.target.value })} required /></div>
+        <div className="col-md-6"><label className="form-label">Currency</label><input type="text" className="form-control" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })} /></div>
+        <div className="col-12"><label className="form-label">Description</label><textarea className="form-control" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+        <div className="col-12"><label className="form-check"><input className="form-check-input" type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} /> Active</label></div>
+        <div className="col-12"><button className="btn btn-primary w-100">Save Fee Schedule</button></div>
+      </form>
+    </div>
+  );
+};
+
 const PaymentsList = () => {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
