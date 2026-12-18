@@ -3,7 +3,7 @@ services:
     name: pace-permit-engine
     env: node
     plan: free
-    buildCommand: npm install && npm run build
+    buildCommand: npm install --include=dev && npm run build
     startCommand: node backend/server.js
     envVars:
       - key: PORT
