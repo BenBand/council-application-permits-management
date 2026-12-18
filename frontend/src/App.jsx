@@ -694,3 +694,5 @@ const PermitDetail = () => {
     </div>
   );
 };
+
+export default App;
