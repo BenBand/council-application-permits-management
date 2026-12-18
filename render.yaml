@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: council-applications-permits-management
+    name: pace-permit-engine
     env: node
     plan: free
     buildCommand: npm install && npm run build
