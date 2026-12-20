@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, Navigate, Link, useNavigate, useParams } from 'react-router-dom';
+import { Routes, Route, Navigate, Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Container, Navbar, Nav, Button } from 'react-bootstrap';
 
 const API = '/api';
@@ -8,6 +8,9 @@ const App = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
 
   useEffect(() => {
     const raw = localStorage.getItem('token');
@@ -30,36 +33,38 @@ const App = () => {
 
   return (
     <Container fluid>
-      <Navbar bg="primary" variant="dark" expand="lg">
-        <Navbar.Brand href="/">Council Permits Management</Navbar.Brand>
-        <Navbar.Toggle aria-controls="basic-navbar-nav" />
-        <Navbar.Collapse id="basic-navbar-nav">
-          <Nav className="ms-auto">
-            {user ? (
-              <>
-                <Nav.Link key="1">Dashboard</Nav.Link>
-                <Nav.Link key="2">Applications</Nav.Link>
-                <Nav.Link key="3">Permits</Nav.Link>
-                <Nav.Link key="4">Sites</Nav.Link>
-                <Nav.Link key="5">Inspections</Nav.Link>
-                <Nav.Link key="6">Stages</Nav.Link>
-                <Nav.Link key="7">Case Notes</Nav.Link>
-                <Nav.Link key="8">Committees</Nav.Link>
-                <Nav.Link key="9">Fee Schedules</Nav.Link>
-                <Nav.Link key="10">Payments</Nav.Link>
-                <Nav.Link key="11">Applicants</Nav.Link>
-                <Nav.Link key="12">Documents</Nav.Link>
-                <Button variant="danger" size="sm" onClick={logout}>Logout</Button>
-              </>
-            ) : (
-              <>
-                <Nav.Link key="13">Login</Nav.Link>
-                <Nav.Link key="14">Register</Nav.Link>
-              </>
-            )}
-          </Nav>
-        </Navbar.Collapse>
-      </Navbar>
+      {!isAuthPage && (
+        <Navbar bg="primary" variant="dark" expand="lg">
+          <Navbar.Brand href="/">Council Permits Management</Navbar.Brand>
+          <Navbar.Toggle aria-controls="basic-navbar-nav" />
+          <Navbar.Collapse id="basic-navbar-nav">
+            <Nav className="ms-auto">
+              {user ? (
+                <>
+                  <Nav.Link key="1">Dashboard</Nav.Link>
+                  <Nav.Link key="2">Applications</Nav.Link>
+                  <Nav.Link key="3">Permits</Nav.Link>
+                  <Nav.Link key="4">Sites</Nav.Link>
+                  <Nav.Link key="5">Inspections</Nav.Link>
+                  <Nav.Link key="6">Stages</Nav.Link>
+                  <Nav.Link key="7">Case Notes</Nav.Link>
+                  <Nav.Link key="8">Committees</Nav.Link>
+                  <Nav.Link key="9">Fee Schedules</Nav.Link>
+                  <Nav.Link key="10">Payments</Nav.Link>
+                  <Nav.Link key="11">Applicants</Nav.Link>
+                  <Nav.Link key="12">Documents</Nav.Link>
+                  <Button variant="danger" size="sm" onClick={logout}>Logout</Button>
+                </>
+              ) : (
+                <>
+                  <Nav.Link key="13">Login</Nav.Link>
+                  <Nav.Link key="14">Register</Nav.Link>
+                </>
+              )}
+            </Nav>
+          </Navbar.Collapse>
+        </Navbar>
+      )}
 
       <Routes>
         <Route path="/login" element={<Login setUser={setUser} />} />

@@ -22,8 +22,8 @@ const Site = sequelize.define('Site', {
     type: DataTypes.TEXT,
   },
   photos: {
-    type: DataTypes.ARRAY(DataTypes.STRING),
-    defaultValue: [],
+    type: DataTypes.TEXT,
+    defaultValue: '[]',
   },
   description: {
     type: DataTypes.TEXT,

@@ -23,8 +23,8 @@ const Inspection = sequelize.define('Inspection', {
     type: DataTypes.STRING,
   },
   photographs: {
-    type: DataTypes.ARRAY(DataTypes.STRING),
-    defaultValue: [],
+    type: DataTypes.TEXT,
+    defaultValue: '[]',
   },
   boundarySketch: {
     type: DataTypes.STRING,
