@@ -19,6 +19,12 @@ app.use(cors({
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
+// Request logger for debugging
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+  next();
+});
+
 // Import all models from backend/models/ - each creates its own sequelize instance
 const User = require('./models/User');
 const Application = require('./models/Application');
@@ -437,6 +443,11 @@ app.post('/api/audit-logs', authenticateToken, async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
+});
+
+// API 404 handler - return JSON for unmatched API routes
+app.use('/api/*', (req, res) => {
+  res.status(404).json({ error: `API route not found: ${req.method} ${req.path}` });
 });
 
 // Serve frontend in production

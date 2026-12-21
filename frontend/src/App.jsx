@@ -138,7 +138,7 @@ const Login = ({ setUser }) => {
       localStorage.setItem('token', data.token);
       setUser({ id: data.id, email: data.email, role: data.role });
       navigate('/');
-    } catch { setError('Login failed. Try again.'); }
+    } catch (err) { setError('Login failed. Try again. (' + err.message + ')'); }
   };
 
   return (
@@ -189,7 +189,7 @@ const Register = ({ setUser }) => {
       localStorage.setItem('token', data.token);
       setUser({ id: data.id, email: data.email, role: data.role });
       navigate('/');
-    } catch { setError('Registration failed. Try again.'); }
+    } catch (err) { setError('Registration failed. Try again. (' + err.message + ')'); }
   };
 
   return (
