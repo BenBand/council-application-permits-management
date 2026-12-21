@@ -23,6 +23,8 @@ const CaseNote = sequelize.define('CaseNote', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  timestamps: false,
 });
 
 module.exports = CaseNote;

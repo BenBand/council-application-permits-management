@@ -32,6 +32,8 @@ const AuditLog = sequelize.define('AuditLog', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  timestamps: false,
 });
 
 module.exports = AuditLog;

@@ -45,6 +45,8 @@ const Applicant = sequelize.define('Applicant', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  timestamps: false,
 });
 
 module.exports = Applicant;

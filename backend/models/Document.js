@@ -35,6 +35,8 @@ const Document = sequelize.define('Document', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  timestamps: false,
 });
 
 module.exports = Document;
