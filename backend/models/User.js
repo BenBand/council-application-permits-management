@@ -37,6 +37,9 @@ const User = sequelize.define('User', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  tableName: 'users',
+  freezeTableName: true,
 });
 
 User.prototype.matchPassword = async function (enteredPassword) {
