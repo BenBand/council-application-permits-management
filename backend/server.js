@@ -141,13 +141,21 @@ app.post('/api/auth/register', async (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    console.log('[LOGIN] request received for email:', email);
     const user = await User.findOne({ where: { email } });
+    console.log('[LOGIN] user found:', !!user);
     if (!user || !(await user.matchPassword(password))) {
+      console.log('[LOGIN] invalid credentials');
       return res.status(401).json({ error: 'Invalid credentials' });
     }
+    console.log('[LOGIN] credentials valid, generating token');
     const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
-    res.json({ id: user.id, name: user.name, email: user.email, role: user.role, token });
+    console.log('[LOGIN] token generated, sending response');
+    const response = { id: user.id, name: user.name, email: user.email, role: user.role, token };
+    console.log('[LOGIN] response payload:', JSON.stringify(response).substring(0, 100) + '...');
+    res.json(response);
   } catch (error) {
+    console.error('[LOGIN] error:', error.message);
     res.status(500).json({ error: error.message });
   }
 });
