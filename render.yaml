@@ -22,5 +22,3 @@ services:
         from: RENDER_POSTGRES_URL
       - key: CORS_ORIGIN
         value: https://council-application-permit-management.onrender.com
-      - key: VITE_API_URL
-        value: https://pace-permit-engine.onrender.com

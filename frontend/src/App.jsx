@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Container, Navbar, Nav, Button } from 'react-bootstrap';
 
-const API = import.meta.env.VITE_API_URL || '/api';
+const API = '/api';
 
 const App = () => {
   const [user, setUser] = useState(null);
@@ -129,14 +129,15 @@ const Login = ({ setUser }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        localStorage.setItem('token', data.token);
-        setUser({ id: data.id, email: data.email, role: data.role });
-        navigate('/');
-      } else {
-        setError(data.error || 'Login failed');
+      if (!res.ok) {
+        let msg = 'Login failed';
+        try { msg = (await res.json()).error || msg; } catch { msg = `${msg} (${res.status})`; }
+        return setError(msg);
       }
+      const data = await res.json();
+      localStorage.setItem('token', data.token);
+      setUser({ id: data.id, email: data.email, role: data.role });
+      navigate('/');
     } catch { setError('Login failed. Try again.'); }
   };
 
@@ -179,14 +180,15 @@ const Register = ({ setUser }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password, role }),
       });
-      const data = await res.json();
-      if (res.ok) {
-        localStorage.setItem('token', data.token);
-        setUser({ id: data.id, email: data.email, role: data.role });
-        navigate('/');
-      } else {
-        setError(data.error || 'Registration failed');
+      if (!res.ok) {
+        let msg = 'Registration failed';
+        try { msg = (await res.json()).error || msg; } catch { msg = `${msg} (${res.status})`; }
+        return setError(msg);
       }
+      const data = await res.json();
+      localStorage.setItem('token', data.token);
+      setUser({ id: data.id, email: data.email, role: data.role });
+      navigate('/');
     } catch { setError('Registration failed. Try again.'); }
   };
 
