@@ -442,12 +442,18 @@ app.post('/api/audit-logs', authenticateToken, async (req, res) => {
 // Serve frontend in production
 if (process.env.NODE_ENV === 'production') {
   const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
-  app.use(express.static(frontendDist));
-  app.get('*', (req, res) => {
-    if (!req.path.startsWith('/api/')) {
-      res.sendFile(path.join(frontendDist, 'index.html'));
-    }
-  });
+  const fs = require('fs');
+  if (fs.existsSync(frontendDist) && fs.existsSync(path.join(frontendDist, 'index.html'))) {
+    app.use(express.static(frontendDist));
+    app.get('*', (req, res) => {
+      if (!req.path.startsWith('/api/')) {
+        res.sendFile(path.join(frontendDist, 'index.html'));
+      }
+    });
+  } else {
+    console.warn('Frontend dist not found at', frontendDist, '- API only mode');
+    app.get('/', (req, res) => res.json({ status: 'ok', note: 'frontend dist not built' }));
+  }
 }
 
 console.log(`Server initialized with full model support`);

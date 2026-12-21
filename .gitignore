@@ -15,8 +15,8 @@ database/
 *.db
 
 # Build output
-dist/
 build/
+!frontend/dist/
 
 # Vite
 .packages/
