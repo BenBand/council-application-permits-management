@@ -29,17 +29,10 @@ const User = sequelize.define('User', {
     type: DataTypes.ENUM('active', 'inactive', 'on_leave'),
     defaultValue: 'active',
   },
-  createdAt: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-  },
-  updatedAt: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-  },
 }, {
   tableName: 'users',
   freezeTableName: true,
+  timestamps: false,
 });
 
 User.prototype.matchPassword = async function (enteredPassword) {
