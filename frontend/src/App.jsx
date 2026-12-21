@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Container, Navbar, Nav, Button } from 'react-bootstrap';
 
-const API = '/api';
+const API = import.meta.env.VITE_API_URL || '/api';
 
 const App = () => {
   const [user, setUser] = useState(null);
@@ -415,7 +415,7 @@ const ApplicantForm = () => {
     setError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/api/applicants`, {
+      const res = await fetch(`${API}/applicants`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -455,7 +455,7 @@ const ApplicantsList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/applicants`, { headers: { Authorization: `Bearer ${token}` } })
+    fetch(`${API}/applicants`, { headers: { Authorization: `Bearer ${token}` } })
       .then(res => res.json())
       .then(data => { setApplicants(data); setLoading(false); })
       .catch(() => setLoading(false));
@@ -485,7 +485,7 @@ const SitesList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/sites`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()).then(d => { setSites(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`${API}/sites`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()).then(d => { setSites(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -502,7 +502,7 @@ const SiteForm = () => {
     setError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/api/sites`, {
+      const res = await fetch(`${API}/sites`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -540,7 +540,7 @@ const InspectionsList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/inspections`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()).then(d => { setInspections(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`${API}/inspections`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()).then(d => { setInspections(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -557,7 +557,7 @@ const InspectionForm = () => {
     setError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/api/inspections`, {
+      const res = await fetch(`${API}/inspections`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -596,7 +596,7 @@ const StagesList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/stages`).then(r => r.json()).then(d => { setStages(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`${API}/stages`).then(r => r.json()).then(d => { setStages(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -613,7 +613,7 @@ const StageForm = () => {
     setError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/api/stages`, {
+      const res = await fetch(`${API}/stages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -649,7 +649,7 @@ const CaseNotesList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/case-notes`).then(r => r.json()).then(d => { setCaseNotes(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`${API}/case-notes`).then(r => r.json()).then(d => { setCaseNotes(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -662,7 +662,7 @@ const CommitteesList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/committees`).then(r => r.json()).then(d => { setCommittees(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`${API}/committees`).then(r => r.json()).then(d => { setCommittees(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -675,7 +675,7 @@ const FeeSchedulesList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/fee-schedules`).then(r => r.json()).then(d => { setFeeSchedules(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`${API}/fee-schedules`).then(r => r.json()).then(d => { setFeeSchedules(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -692,7 +692,7 @@ const FeeScheduleForm = () => {
     setError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/api/fee-schedules`, {
+      const res = await fetch(`${API}/fee-schedules`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -734,7 +734,7 @@ const DocumentForm = () => {
     setError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/api/documents`, {
+      const res = await fetch(`${API}/documents`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -771,7 +771,7 @@ const DocumentsList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/documents`).then(r => r.json()).then(d => { setDocuments(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`${API}/documents`).then(r => r.json()).then(d => { setDocuments(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -788,7 +788,7 @@ const ApplicationForm = () => {
     setError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/api/applications`, {
+      const res = await fetch(`${API}/applications`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
@@ -844,7 +844,7 @@ const ApplicationsList = () => {
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
-    fetch(`${API}/api/applications`).then(r => r.json()).then(d => { setApplications(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch(`${API}/applications`).then(r => r.json()).then(d => { setApplications(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -858,7 +858,7 @@ const ApplicationDetail = () => {
   const [loading, setLoading] = useState(true);
 
   React.useEffect(() => {
-    fetch(`${API}/api/applications/reference/${referenceNumber}`).then(r => r.json()).then(d => { setApp(d); setLoading(false); });
+    fetch(`${API}/applications/reference/${referenceNumber}`).then(r => r.json()).then(d => { setApp(d); setLoading(false); });
   }, [referenceNumber]);
 
   if (loading) return <div className="py-4">Loading...</div>;
@@ -882,7 +882,7 @@ const PermitDetail = () => {
   const [loading, setLoading] = useState(true);
 
   React.useEffect(() => {
-    fetch(`${API}/api/permits/number/${permitNumber}`).then(r => r.json()).then(d => { setPermit(d); setLoading(false); });
+    fetch(`${API}/permits/number/${permitNumber}`).then(r => r.json()).then(d => { setPermit(d); setLoading(false); });
   }, [permitNumber]);
 
   if (loading) return <div className="py-4">Loading...</div>;

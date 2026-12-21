@@ -11,8 +11,10 @@ const PORT = process.env.PORT || 5000;
 
 const sequelize = require('./models/index');
 
+const allowedOrigins = (process.env.CORS_ORIGIN || 'https://council-application-permit-management.onrender.com,http://localhost:5173').split(',').map(s => s.trim()).filter(Boolean);
 app.use(cors({
-  origin: "https://council-application-permit-management.onrender.com/login"
+  origin: allowedOrigins,
+  credentials: true,
 }));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
