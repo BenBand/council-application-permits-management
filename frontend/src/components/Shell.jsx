@@ -41,17 +41,11 @@ const formatRole = (role) =>
 
 const displayName = (email) => (email ? email.split('@')[0].replace(/[._-]+/g, ' ') : 'Account');
 
-function Sidebar({ user, onLogout, open, onClose }) {
+function Sidebar({ open, onClose }) {
   return (
     <aside className={`app-sidebar ${open ? 'open' : ''}`}>
-      <div className="sidebar-brand">
-        <Link to="/" className="brand-mark" aria-label="PACE dashboard">
-          <Icon name="shield" size={22} />
-        </Link>
-        <div className="brand-text">
-          <strong>PACE</strong>
-          <span>Permit &amp; Application Council Engine</span>
-        </div>
+      <div className="sidebar-mobile-head">
+        <span>Menu</span>
         <button type="button" className="icon-btn sidebar-close" onClick={onClose} aria-label="Close navigation">
           <Icon name="close" />
         </button>
@@ -82,16 +76,6 @@ function Sidebar({ user, onLogout, open, onClose }) {
           <Icon name="plus" size={18} />
           New application
         </Link>
-        <div className="sidebar-user">
-          <Avatar email={user.email} size={42} />
-          <div className="sidebar-user-meta">
-            <strong>{displayName(user.email)}</strong>
-            <span>{formatRole(user.role)}</span>
-          </div>
-          <button type="button" className="icon-btn" onClick={onLogout} title="Log out" aria-label="Log out">
-            <Icon name="logout" />
-          </button>
-        </div>
       </div>
     </aside>
   );
@@ -114,8 +98,8 @@ function Topbar({ user, onLogout, onMenuClick }) {
       </button>
 
       <Link to="/" className="topbar-brand">
-        <span className="brand-mark small">
-          <Icon name="shield" size={20} />
+        <span className="brand-mark">
+          <Icon name="shield" size={22} />
         </span>
         <span className="topbar-brand-text">
           <strong>PACE</strong>
@@ -150,15 +134,6 @@ function Topbar({ user, onLogout, onMenuClick }) {
             <Icon name="chevron-down" className="profile-chevron" />
           </Dropdown.Toggle>
           <Dropdown.Menu>
-            <Dropdown.Item as={Link} to="/">
-              <Icon name="dashboard" size={17} />
-              Dashboard
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/applications">
-              <Icon name="applications" size={17} />
-              Applications
-            </Dropdown.Item>
-            <Dropdown.Divider />
             <Dropdown.Item className="text-danger" onClick={onLogout}>
               <Icon name="logout" size={17} />
               Log out
@@ -181,7 +156,7 @@ export const Shell = ({ user, onLogout }) => {
   return (
     <div className="app-shell">
       {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
-      <Sidebar user={user} onLogout={onLogout} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="app-main">
         <Topbar user={user} onLogout={onLogout} onMenuClick={() => setSidebarOpen(true)} />
         <main className="app-content">

@@ -77,9 +77,6 @@ export default function AuthPage({ mode = 'login', setUser }) {
       <div className="auth-brand-panel">
         <div className="auth-brand-inner">
           <Link to="/" className="auth-brand">
-            <span className="brand-mark large">
-              <Icon name="shield" size={26} />
-            </span>
             <span>
               <strong>PACE</strong>
               <small>Permit &amp; Application Council Engine</small>
@@ -124,9 +121,6 @@ export default function AuthPage({ mode = 'login', setUser }) {
       <div className="auth-card-panel">
         <div className="auth-card">
           <div className="auth-mobile-brand">
-            <span className="brand-mark">
-              <Icon name="shield" size={22} />
-            </span>
             <strong>PACE</strong>
           </div>
 

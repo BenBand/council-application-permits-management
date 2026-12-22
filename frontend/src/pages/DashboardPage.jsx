@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { API } from '../api';
-import { Avatar, Icon, PageHeader, StatusBadge } from '../components/ui';
-
-const displayName = (email) => (email ? email.split('@')[0].replace(/[._-]+/g, ' ') : 'Account');
+import { Icon, PageHeader, StatusBadge } from '../components/ui';
 
 const stat = (label, value, hint, iconName, tone) => ({ label, value, hint, iconName, tone });
 
-export default function DashboardPage({ user }) {
+export default function DashboardPage() {
   const [applications, setApplications] = useState([]);
   const [permits, setPermits] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,22 +36,6 @@ export default function DashboardPage({ user }) {
     load();
   }, []);
 
-  const togglePermit = async (permit, status) => {
-    const token = localStorage.getItem('token');
-    try {
-      const res = await fetch(`${API}/permits/${permit.id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ status }),
-      });
-      if (!res.ok) throw new Error('Failed to update permit');
-      setPermits(permits.map((p) => (p.id === permit.id ? { ...p, status } : p)));
-      setMsg('Permit status updated');
-    } catch (err) {
-      setMsg(err.message || 'Failed to update permit');
-    }
-  };
-
   if (loading) {
     return (
       <div className="loading-state large">
@@ -76,15 +58,7 @@ export default function DashboardPage({ user }) {
     <div className="page-content">
       {msg && <div className="alert alert-social alert-info">{msg}</div>}
 
-      <PageHeader
-        title="Dashboard"
-        description={`Welcome back, ${displayName(user.email)}. Here is a live summary of your applications and permits.`}
-      >
-        <Link className="btn btn-primary" to="/applications/new">
-          <Icon name="plus" size={18} />
-          New application
-        </Link>
-      </PageHeader>
+      <PageHeader title="Dashboard" description="Here is a live summary of your applications and permits." />
 
       <div className="stat-grid">
         {stats.map((item) => (
@@ -102,16 +76,6 @@ export default function DashboardPage({ user }) {
       </div>
 
       <div className="quick-grid">
-        <Link to="/applications/new" className="quick-card">
-          <span className="quick-icon mauve">
-            <Icon name="plus" size={22} />
-          </span>
-          <div className="quick-body">
-            <strong>New application</strong>
-            <p>Submit a new council application and track its review progress.</p>
-          </div>
-          <Icon name="arrow-left" size={18} className="quick-arrow" />
-        </Link>
         <Link to="/permits" className="quick-card">
           <span className="quick-icon pink">
             <Icon name="permits" size={22} />
@@ -195,17 +159,16 @@ export default function DashboardPage({ user }) {
           <div className="table-wrap">
             <table className="table app-table">
               <thead>
-                <tr>
-                  <th>Permit</th>
-                  <th>Status</th>
-                  <th>Expiry</th>
-                  <th></th>
-                </tr>
+<tr>
+                   <th>Permit</th>
+                   <th>Status</th>
+                   <th>Expiry</th>
+                 </tr>
               </thead>
               <tbody>
                 {permits.length === 0 && (
                   <tr>
-                    <td colSpan="4" className="table-empty">
+                    <td colSpan="3" className="table-empty">
                       No permits yet. Issue a permit to get started.
                     </td>
                   </tr>
@@ -221,68 +184,12 @@ export default function DashboardPage({ user }) {
                       <StatusBadge status={permit.status} />
                     </td>
                     <td>{permit.expiryDate || '—'}</td>
-                    <td className="row-actions">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-social"
-                        onClick={() => togglePermit(permit, permit.status === 'active' ? 'expired' : 'active')}
-                      >
-                        {permit.status === 'active' ? 'Expire' : 'Activate'}
-                      </button>
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </section>
-      </div>
-
-      <section className="panel payment-methods-panel">
-        <div className="panel-header">
-          <div>
-            <h2>Supported payment methods</h2>
-            <p>Mobile money options accepted for council permit payments.</p>
-          </div>
-          <Link className="link-quiet" to="/payments">
-            Payment details
-          </Link>
-        </div>
-        <div className="payment-tile-grid">
-          <div className="payment-tile">
-            <span className="payment-logo airtel">A</span>
-            <div>
-              <strong>Airtel Money</strong>
-              <small>Mobile money</small>
-            </div>
-          </div>
-          <div className="payment-tile">
-            <span className="payment-logo zamtel">Z</span>
-            <div>
-              <strong>Zamtel</strong>
-              <small>Mobile money</small>
-            </div>
-          </div>
-          <div className="payment-tile">
-            <span className="payment-logo mtn">M</span>
-            <div>
-              <strong>MTN Mobile Money</strong>
-              <small>Mobile money</small>
-            </div>
-          </div>
-        </div>
-        <p className="payment-note">
-          Payments are applied to the relevant application or permit. Keep your transaction reference for reconciliation.
-        </p>
-      </section>
-
-      <div className="account-card">
-        <Avatar email={user.email} size={48} />
-        <div>
-          <strong>{displayName(user.email)}</strong>
-          <span>{user.email}</span>
-        </div>
-        <span className="role-chip">{String(user.role || '').replace(/_/g, ' ')}</span>
       </div>
     </div>
   );

@@ -14,6 +14,11 @@ import {
 } from './components/ux';
 import { API } from './api';
 import { useOnlineStatus, useNetworkStatus } from './hooks/useNetworkStatus';
+import NewDashboardPage from './pages/DashboardPage';
+import NewAuthPage from './pages/AuthPage';
+import NewPermitsPage from './pages/PermitsPage';
+import NewPaymentsPage from './pages/PaymentsPage';
+import NewSearchPage from './pages/SearchPage';
 
 const SessionContext = createContext(null);
 
@@ -107,11 +112,9 @@ const App = () => {
 
   if (loading) {
     return (
-      <div className="app-splash">
-        <span className="brand-mark large">
-          <Icon name="shield" size={28} />
-        </span>
+      <div className="app-splash" role="status" aria-live="polite">
         <span className="spinner" />
+        <span className="sr-only">Loading dashboard…</span>
       </div>
     );
   }
@@ -141,11 +144,11 @@ const App = () => {
         </div>
       )}
       <Routes>
-        <Route path="/login" element={user ? <Navigate to="/" replace /> : <AuthPage mode="login" />} />
-        <Route path="/register" element={user ? <Navigate to="/" replace /> : <AuthPage mode="register" />} />
+        <Route path="/login" element={user ? <Navigate to="/" replace /> : <NewAuthPage mode="login" setUser={setUser} />} />
+        <Route path="/register" element={user ? <Navigate to="/" replace /> : <NewAuthPage mode="register" setUser={setUser} />} />
 
         <Route element={<Shell user={user} onLogout={logout} />}>
-          <Route path="/" element={<DashboardPage user={user} />} />
+          <Route path="/" element={<NewDashboardPage />} />
 
           <Route path="/applicants" element={<ApplicantsList />} />
           <Route path="/applicants/new" element={<ApplicantForm />} />
@@ -171,9 +174,9 @@ const App = () => {
           <Route path="/applications" element={<ApplicationsList />} />
           <Route path="/applications/new" element={<ApplicationForm />} />
 
-          <Route path="/permits" element={<PermitsPage />} />
-          <Route path="/payments" element={<PaymentsPage />} />
-          <Route path="/search" element={<SearchPage />} />
+          <Route path="/permits" element={<NewPermitsPage />} />
+          <Route path="/payments" element={<NewPaymentsPage />} />
+          <Route path="/search" element={<NewSearchPage />} />
 
           <Route path="/applications/reference/:referenceNumber" element={<ApplicationDetail />} />
           <Route path="/permits/number/:permitNumber" element={<PermitDetail />} />
