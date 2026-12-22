@@ -20,5 +20,5 @@ services:
         value: postgres
       - key: DATABASE_URL
         from: RENDER_POSTGRES_URL
-      - key: CORS_ORIGIN
+      - key: CLIENT_ORIGIN
         value: https://council-application-permit-management.onrender.com

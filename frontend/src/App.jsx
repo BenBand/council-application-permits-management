@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Container, Navbar, Nav, Button } from 'react-bootstrap';
 
-const API = '/api';
+const API = import.meta.env.VITE_API_URL || '/api';
 
 const App = () => {
   const [user, setUser] = useState(null);
