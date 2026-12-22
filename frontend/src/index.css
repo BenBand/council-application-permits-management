@@ -140,7 +140,7 @@ a:hover {
   --bs-btn-border-color: transparent;
   --bs-btn-hover-bg: linear-gradient(135deg, var(--mauve-600), var(--mauve-800));
   --bs-btn-hover-border-color: transparent;
-  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-color: var(--mauve-900);
   --bs-btn-active-bg: linear-gradient(135deg, var(--mauve-700), var(--mauve-900));
   --bs-btn-active-border-color: transparent;
   --bs-btn-active-color: #fff;
@@ -158,7 +158,7 @@ a:hover {
 }
 
 .btn-outline-primary:hover {
-  color: #fff;
+  color: var(--mauve-900);
   background: var(--mauve-600);
   border-color: var(--mauve-600);
 }
@@ -524,16 +524,17 @@ a:hover {
 }
 
 .nav-group {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
+  padding-top: 4px;
 }
 
 .nav-label {
   font-size: 0.66rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--mauve-600);
   font-weight: 700;
-  padding: 0 12px 8px;
+  padding: 10px 12px 8px;
 }
 
 .nav-link {
