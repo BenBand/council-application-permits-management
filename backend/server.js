@@ -62,8 +62,8 @@ User.hasMany(Permit, { foreignKey: 'userId' });
 Permit.belongsTo(User, { foreignKey: 'userId' });
 
 // Application belongs to one Applicant (optional - applicantId on applications)
-Application.belongsTo(Applicant, { foreignKey: 'applicantId' });
-Applicant.hasMany(Application, { foreignKey: 'applicantId' });
+Application.belongsTo(Applicant, { foreignKey: 'applicantId', as: 'applicant' });
+Applicant.hasMany(Application, { foreignKey: 'applicantId', as: 'applications' });
 
 // Application has many Documents (through relatedTo/relatedId)
 Application.hasMany(Document, { 
@@ -90,12 +90,16 @@ Document.belongsTo(Permit, {
 });
 
 // Site has many Applications
-Site.hasMany(Application, { foreignKey: 'siteId' });
-Application.belongsTo(Site, { foreignKey: 'siteId' });
+Site.hasMany(Application, { foreignKey: 'siteId', as: 'applications' });
+Application.belongsTo(Site, { foreignKey: 'siteId', as: 'site' });
 
 // Permit belongs to Site and Applicant
-Permit.belongsTo(Site, { foreignKey: 'siteId' });
-Site.hasMany(Permit, { foreignKey: 'siteId' });
+Permit.belongsTo(Site, { foreignKey: 'siteId', as: 'site' });
+Site.hasMany(Permit, { foreignKey: 'siteId', as: 'permits' });
+
+// Permit belongs to one Application (when issued from an application)
+Permit.belongsTo(Application, { foreignKey: 'applicationId', as: 'application' });
+Application.hasMany(Permit, { foreignKey: 'applicationId', as: 'permits' });
 
 // Inspection belongs to Site and User (inspector)
 Inspection.belongsTo(Site, { foreignKey: 'siteId' });
@@ -192,7 +196,7 @@ const authenticateToken = (req, res, next) => {
 
 app.get('/api/applicants', authenticateToken, async (req, res) => {
   try {
-    const applicants = await Applicant.findAll({ where: { userId: req.user.id }, order: [['dateCreated', 'DESC']] });
+    const applicants = await Applicant.findAll({ order: [['dateCreated', 'DESC']] });
     res.json(applicants);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -204,7 +208,7 @@ app.post('/api/applicants', authenticateToken, async (req, res) => {
     const { applicantType, fullName, NRCOrPassportNumber, dateOfBirth, gender, phoneNumber, email, postalAddress, physicalAddress } = req.body;
     const applicant = await Applicant.create({
       applicantType, fullName, NRCOrPassportNumber, dateOfBirth, gender, phoneNumber, email,
-      postalAddress, physicalAddress, userId: req.user.id
+      postalAddress, physicalAddress, createdAt: new Date(), updatedAt: new Date()
     });
     res.status(201).json(applicant);
   } catch (error) {
@@ -268,9 +272,9 @@ app.get('/api/permits', authenticateToken, async (req, res) => {
 
 app.post('/api/permits', authenticateToken, async (req, res) => {
   try {
-    const { permitNumber, status, expiryDate, siteId, applicantId, applicationId, type, category } = req.body;
+    const { permitNumber, status, expiryDate, issueDate, siteId, applicantId, applicationId, type, category } = req.body;
     const permit = await Permit.create({
-      permitNumber, status: status || 'active', expiryDate, userId: req.user.id, siteId, applicantId, applicationId, type, category
+      permitNumber, status: status || 'active', expiryDate, issueDate: issueDate || new Date(), userId: req.user.id, siteId, applicantId, applicationId, type, category
     });
     res.status(201).json(permit);
   } catch (error) {
@@ -346,7 +350,7 @@ app.post('/api/fee-schedules', authenticateToken, async (req, res) => {
 
 app.get('/api/sites', authenticateToken, async (req, res) => {
   try {
-    const sites = await Site.findAll({ where: { userId: req.user.id }, order: [['createdAt', 'DESC']] });
+    const sites = await Site.findAll({ order: [['createdAt', 'DESC']] });
     res.json(sites);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -356,7 +360,8 @@ app.get('/api/sites', authenticateToken, async (req, res) => {
 app.post('/api/sites', authenticateToken, async (req, res) => {
   try {
     const { name, type, locationGPS, boundaryGeojson, description, ward, township } = req.body;
-    const site = await Site.create({ name, type, locationGPS, boundaryGeojson, description, ward, township, userId: req.user.id });
+    const site = await Site.create({ name, type, locationGPS, boundaryGeojson, description, ward, township
+    });
     res.status(201).json(site);
   } catch (error) {
     res.status(500).json({ error: error.message });

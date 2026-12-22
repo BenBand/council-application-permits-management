@@ -1,25 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Routes, Route, Navigate, Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Container, Navbar, Nav, Button } from 'react-bootstrap';
-
-const API = (() => {
-  const raw = import.meta.env.VITE_API_URL;
-  const url = typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';
-  if (!url) return '/api';
-  if (/^https?:\/\//i.test(url)) {
-    return /\/api$/i.test(url) ? url : `${url}/api`;
-  }
-  if (url.startsWith('/')) return url;
-  return '/api';
-})();
+import { Shell } from './components/Shell';
+import { Icon, NotFound } from './components/ui';
+import DashboardPage from './pages/DashboardPage';
+import AuthPage from './pages/AuthPage';
+import PermitsPage from './pages/PermitsPage';
+import PaymentsPage from './pages/PaymentsPage';
+import SearchPage from './pages/SearchPage';
+import { API } from './api';
 
 const App = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const location = useLocation();
-
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
 
   useEffect(() => {
     const raw = localStorage.getItem('token');
@@ -27,7 +21,9 @@ const App = () => {
       try {
         const payload = JSON.parse(atob(raw.split('.')[1]));
         setUser({ id: payload.id, email: payload.email, role: payload.role });
-      } catch { localStorage.removeItem('token'); }
+      } catch {
+        localStorage.removeItem('token');
+      }
     }
     setLoading(false);
   }, []);
@@ -35,91 +31,62 @@ const App = () => {
   const logout = () => {
     localStorage.removeItem('token');
     setUser(null);
-    navigate('/login');
+    navigate('/login', { replace: true });
   };
 
-  if (loading) return <div className="min-vh-100 d-flex align-items-center justify-content-center">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="app-splash">
+        <span className="brand-mark large">
+          <Icon name="shield" size={28} />
+        </span>
+        <span className="spinner" />
+      </div>
+    );
+  }
 
   return (
-    <Container fluid>
-      {!isAuthPage && (
-        <Navbar bg="primary" variant="dark" expand="lg">
-          <Navbar.Brand href="/">Council Permits Management</Navbar.Brand>
-          <Navbar.Toggle aria-controls="basic-navbar-nav" />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="ms-auto">
-              {user ? (
-                <>
-                  <Nav.Link key="1">Dashboard</Nav.Link>
-                  <Nav.Link key="2">Applications</Nav.Link>
-                  <Nav.Link key="3">Permits</Nav.Link>
-                  <Nav.Link key="4">Sites</Nav.Link>
-                  <Nav.Link key="5">Inspections</Nav.Link>
-                  <Nav.Link key="6">Stages</Nav.Link>
-                  <Nav.Link key="7">Case Notes</Nav.Link>
-                  <Nav.Link key="8">Committees</Nav.Link>
-                  <Nav.Link key="9">Fee Schedules</Nav.Link>
-                  <Nav.Link key="10">Payments</Nav.Link>
-                  <Nav.Link key="11">Applicants</Nav.Link>
-                  <Nav.Link key="12">Documents</Nav.Link>
-                  <Button variant="danger" size="sm" onClick={logout}>Logout</Button>
-                </>
-              ) : (
-                <>
-                  <Nav.Link key="13">Login</Nav.Link>
-                  <Nav.Link key="14">Register</Nav.Link>
-                </>
-              )}
-            </Nav>
-          </Navbar.Collapse>
-        </Navbar>
-      )}
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <AuthPage mode="login" setUser={setUser} />} />
+      <Route path="/register" element={user ? <Navigate to="/" replace /> : <AuthPage mode="register" setUser={setUser} />} />
 
-      <Routes>
-        <Route path="/login" element={<Login setUser={setUser} />} />
-        <Route path="/register" element={<Register setUser={setUser} />} />
+      <Route element={!user ? <Navigate to="/login" replace /> : <Shell user={user} onLogout={logout} />}>
+        <Route path="/" element={<DashboardPage user={user} />} />
 
-        <Route path="/" element={user ? <Dashboard user={user} /> : <Navigate to="/login" replace />} />
-
-        {/* Applicant routes */}
         <Route path="/applicants" element={<ApplicantsList />} />
         <Route path="/applicants/new" element={<ApplicantForm />} />
 
-        {/* Site routes */}
         <Route path="/sites" element={<SitesList />} />
         <Route path="/sites/new" element={<SiteForm />} />
 
-        {/* Inspection routes */}
         <Route path="/inspections" element={<InspectionsList />} />
         <Route path="/inspections/new" element={<InspectionForm />} />
 
-        {/* Stage routes */}
         <Route path="/stages" element={<StagesList />} />
         <Route path="/stages/new" element={<StageForm />} />
 
-        {/* Case Note routes */}
         <Route path="/case-notes" element={<CaseNotesList />} />
-
-        {/* Committee routes */}
         <Route path="/committees" element={<CommitteesList />} />
 
-        {/* Fee Schedule routes */}
         <Route path="/fee-schedules" element={<FeeSchedulesList />} />
         <Route path="/fee-schedules/new" element={<FeeScheduleForm />} />
 
-        {/* Document routes */}
         <Route path="/documents" element={<DocumentsList />} />
         <Route path="/documents/new" element={<DocumentForm />} />
 
-        {/* Application routes */}
         <Route path="/applications" element={<ApplicationsList />} />
         <Route path="/applications/new" element={<ApplicationForm />} />
 
-        {/* Public lookup routes */}
+        <Route path="/permits" element={<PermitsPage />} />
+        <Route path="/payments" element={<PaymentsPage />} />
+        <Route path="/search" element={<SearchPage />} />
+
         <Route path="/applications/reference/:referenceNumber" element={<ApplicationDetail />} />
         <Route path="/permits/number/:permitNumber" element={<PermitDetail />} />
-      </Routes>
-    </Container>
+
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 };
 
@@ -789,8 +756,19 @@ const DocumentsList = () => {
   return (<div className="py-4"><h2>Documents</h2><table className="table table-sm"><thead><tr><th>Name</th><th>Type</th><th>Related</th></tr></thead><tbody>{documents.map((d, ix) => <tr key={d.id}><td>{d.name}</td><td>{d.type}</td><td>{d.relatedTo}:${d.relatedId}</td></tr>)}</tbody></table></div>);
 };
 
+const createReference = () =>
+  `APP-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+
 const ApplicationForm = () => {
-  const [form, setForm] = useState({ referenceNumber: '', category: '', type: '', description: '', status: 'submitted', siteId: '', applicantId: '' });
+  const [form, setForm] = useState(() => ({
+    referenceNumber: createReference(),
+    category: '',
+    type: '',
+    description: '',
+    status: 'submitted',
+    siteId: '',
+    applicantId: '',
+  }));
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
@@ -804,9 +782,9 @@ const ApplicationForm = () => {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
       });
-      const data = await res.json;
+      const data = await res.json();
       if (res.ok) {
-        setForm({ referenceNumber: '', category: '', type: '', description: '', status: 'submitted', siteId: '', applicantId: '' });
+        setForm({ referenceNumber: createReference(), category: '', type: '', description: '', status: 'submitted', siteId: '', applicantId: '' });
       } else {
         setError(data.error || 'Failed');
       }
