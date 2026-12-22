@@ -103,7 +103,7 @@ function Topbar({ user, onLogout, onMenuClick }) {
         </span>
         <span className="topbar-brand-text">
           <strong>PACE</strong>
-          <small>PACE</small>
+          <small>Permit &amp; Application Council Engine</small>
         </span>
       </Link>
 
