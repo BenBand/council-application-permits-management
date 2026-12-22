@@ -8,6 +8,7 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN;
 
 // Diagnostic route - works independently of database sync
 app.get('/api/test', (req, res) => {
@@ -17,7 +18,10 @@ app.get('/api/test', (req, res) => {
 
 const sequelize = require('./models/index');
 
-const allowedOrigins = (process.env.CORS_ORIGIN || 'https://council-application-permit-management.onrender.com,http://localhost:5173').split(',').map(s => s.trim()).filter(Boolean);
+const allowedOrigins = CLIENT_ORIGIN 
+  ? CLIENT_ORIGIN.split(',').map(s => s.trim())
+  : ['https://council-application-permit-management.onrender.com'];
+  
 app.use(cors({
   origin: allowedOrigins,
   credentials: true,
