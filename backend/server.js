@@ -22,6 +22,11 @@ app.use(bodyParser.urlencoded({ extended: true }));
 // Request logger for debugging
 app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+  const oldSend = res.send;
+  res.send = function (body) {
+    console.log(`[RESPONSE] ${req.method} ${req.path} ${res.statusCode} bodyLen=${body ? body.length : 0}`);
+    return oldSend.call(this, body);
+  };
   next();
 });
 
@@ -141,14 +146,22 @@ app.post('/api/auth/register', async (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    console.log('[LOGIN] start email=', email);
     const user = await User.findOne({ where: { email } });
+    console.log('[LOGIN] user found=', !!user, 'id=', user ? user.id : null);
     if (!user || !(await user.matchPassword(password))) {
+      console.log('[LOGIN] invalid credentials');
       return res.status(401).json({ error: 'Invalid credentials' });
     }
+    console.log('[LOGIN] signing token, JWT_SECRET present=', !!process.env.JWT_SECRET);
     const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
-    res.json({ id: user.id, name: user.name, email: user.email, role: user.role, token });
+    console.log('[LOGIN] token signed, sending response');
+    const payload = { id: user.id, name: user.name, email: user.email, role: user.role, token };
+    console.log('[LOGIN] payload keys=', Object.keys(payload));
+    res.json(payload);
+    console.log('[LOGIN] response sent');
   } catch (error) {
-    console.error('[LOGIN] error:', error.message);
+    console.error('[LOGIN] error:', error.message, error.stack);
     res.status(500).json({ error: error.message });
   }
 });
@@ -449,6 +462,14 @@ app.post('/api/audit-logs', authenticateToken, async (req, res) => {
 // API 404 handler - return JSON for unmatched API routes
 app.use('/api/*', (req, res) => {
   res.status(404).json({ error: `API route not found: ${req.method} ${req.path}` });
+});
+
+// Global error handler - catch all unhandled errors and return JSON
+app.use((err, req, res, next) => {
+  console.error('[GLOBAL ERROR]', err.message, err.stack);
+  if (!res.headersSent) {
+    res.status(500).json({ error: err.message || 'Internal server error' });
+  }
 });
 
 // Serve frontend in production
