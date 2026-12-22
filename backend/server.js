@@ -9,6 +9,12 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Diagnostic route - works independently of database sync
+app.get('/api/test', (req, res) => {
+  console.log('[TEST] hit /api/test');
+  res.json({ status: 'ok', message: 'API routes are working' });
+});
+
 const sequelize = require('./models/index');
 
 const allowedOrigins = (process.env.CORS_ORIGIN || 'https://council-application-permit-management.onrender.com,http://localhost:5173').split(',').map(s => s.trim()).filter(Boolean);
