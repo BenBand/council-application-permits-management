@@ -2,7 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { Container, Navbar, Nav, Button } from 'react-bootstrap';
 
-const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+const API = (() => {
+  const raw = import.meta.env.VITE_API_URL;
+  const url = typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';
+  if (!url) return '/api';
+  if (/^https?:\/\//i.test(url)) {
+    return /\/api$/i.test(url) ? url : `${url}/api`;
+  }
+  if (url.startsWith('/')) return url;
+  return '/api';
+})();
 
 const App = () => {
   const [user, setUser] = useState(null);
