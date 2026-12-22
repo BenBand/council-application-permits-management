@@ -222,6 +222,22 @@ export const StatusBadge = ({ status }) => {
   return <span className={`status-pill ${meta.className}`}>{meta.label}</span>;
 };
 
+export {
+  EmptyState,
+  LoadingState,
+  Skeleton,
+  SkeletonText,
+  ErrorState,
+  OfflineBanner,
+  ProgressBar,
+  NoSearchResults,
+  PermissionDenied,
+  SessionExpired,
+  FormField,
+  FormErrorBanner,
+  SuccessState,
+} from './ux';
+
 export const PageHeader = ({ title, description, children }) => (
   <div className="page-header">
     <div className="page-header-text">
@@ -229,24 +245,6 @@ export const PageHeader = ({ title, description, children }) => (
       {description && <p className="page-subtitle">{description}</p>}
     </div>
     {children && <div className="page-actions">{children}</div>}
-  </div>
-);
-
-export const EmptyState = ({ icon = 'documents', title, description, children }) => (
-  <div className="empty-state">
-    <span className="empty-icon">
-      <Icon name={icon} size={28} />
-    </span>
-    <h3>{title}</h3>
-    {description && <p>{description}</p>}
-    {children}
-  </div>
-);
-
-export const LoadingState = ({ text = 'Loading…' }) => (
-  <div className="loading-state">
-    <span className="spinner" />
-    <span>{text}</span>
   </div>
 );
 
