@@ -23,7 +23,7 @@ export const ROUTE_ROLES = {
   '/inspections/new': ['planner', 'director'],
   '/stages': ['planner', 'director'],
   '/stages/new': ['planner', 'director'],
-  '/case-notes': ['planner', 'director'],
+  '/case-notes': ['director'],
   '/committees': ['director'],
   '/fee-schedules': ['director'],
   '/fee-schedules/new': ['director'],

@@ -384,6 +384,10 @@ const DashboardPage = ({ user }) => {
 
   if (loading) return <LoadingState text="Loading dashboard…" />;
 
+  if (user.role === 'clerk') {
+    return <ClerkInbox user={user} />;
+  }
+
   const isApplicant = user.role === 'applicant';
 
   const roleHeader = {
