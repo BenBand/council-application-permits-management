@@ -180,6 +180,7 @@ const AuthPage = ({ mode = 'login' }) => {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const togglePassword = () => setShowPassword(!showPassword);
