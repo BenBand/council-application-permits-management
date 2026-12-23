@@ -111,7 +111,7 @@ function Topbar({ user, onLogout, onMenuClick }) {
         </span>
       </Link>
 
-      <form className="top-search" onSubmit={handleSearch} role="search">
+      <form className="top-search" onSubmit={handleSearch} role="search" style={{ minWidth: 0 }}>
         <Icon name="search" />
         <input
           type="search"
@@ -119,6 +119,7 @@ function Topbar({ user, onLogout, onMenuClick }) {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search applications, permits…"
           aria-label="Search applications and permits"
+          style={{ minWidth: 0 }}
         />
         {query && (
           <button type="button" className="search-clear" onClick={() => setQuery('')} aria-label="Clear search">
@@ -127,7 +128,7 @@ function Topbar({ user, onLogout, onMenuClick }) {
         )}
       </form>
 
-      <div className="topbar-actions">
+      <div className="topbar-actions" style={{ minWidth: 0, flexShrink: 0 }}>
         <Dropdown align="end">
           <Dropdown.Toggle className="profile-toggle" id="profile-toggle">
             <Avatar email={user.email} size={38} />

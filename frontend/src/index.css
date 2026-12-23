@@ -2457,51 +2457,106 @@ a:hover {
 .success-actions { display: flex; gap: 10; justify-content: center; flex-wrap: wrap; }
 
 /* ============================================================================
+   GLOBAL MOBILE SAFETY — prevent horizontal scroll & overlapping
+   ============================================================================ */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+.app-shell, .app-main, .app-content {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+.app-topbar {
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+@media (max-width: 768px) {
+  .app-topbar {
+    padding: 0 10px;
+  }
+  .top-search {
+    flex: 1 1 60%;
+    min-width: 0;
+    max-width: none;
+    height: 40px;
+    padding: 0 10px;
+  }
+  .top-search input {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.6rem;
+  }
+  .topbar-actions {
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  .topbar-actions .profile-toggle {
+    padding: 4px;
+    gap: 6px;
+  }
+  .topbar-actions .profile-meta {
+    display: none;
+  }
+  .topbar-actions .profile-toggle .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.85rem;
+  }
+  .topbar-brand {
+    display: none;
+  }
+}
+
+/* ============================================================================
    MOBILE-RESPONSIVE — login/register page and applicant views
    ============================================================================ */
 
 /* Auth page — center card, full width on mobile */
 @media (max-width: 576px) {
-  .auth-page .d-flex {
-    align-items: center;
-    justify-content: center;
+  .d-flex.align-items-center.justify-content-center.min-vh-100,
+  .min-vh-100.d-flex.align-items-center.justify-content-center {
     padding: 12px;
     min-height: auto;
   }
-  .auth-page .card.p-4 {
-    padding: 1.5rem 1rem !important;
+  .d-flex.align-items-center.justify-content-center.min-vh-100 .card,
+  .min-vh-100.d-flex.align-items-center.justify-content-center .card {
     width: 100%;
     max-width: 100%;
+    padding: 1.5rem 1rem !important;
     border-radius: 20px;
   }
-  .auth-page h3 {
+  .d-flex.align-items-center.justify-content-center.min-vh-100 h3 {
     font-size: 1.5rem;
     text-align: center;
     margin-bottom: 1.5rem;
   }
-  .auth-page .form-group {
+  .d-flex.align-items-center.justify-content-center.min-vh-100 .form-group {
     margin-bottom: 16px;
   }
-  .auth-page .form-control,
-  .auth-page .form-select {
+  .d-flex.align-items-center.justify-content-center.min-vh-100 .form-control,
+  .d-flex.align-items-center.justify-content-center.min-vh-100 .form-select {
     padding: 0.65rem 0.9rem;
     font-size: 0.95rem;
   }
-  .auth-page .input-group {
+  .d-flex.align-items-center.justify-content-center.min-vh-100 .input-group {
     display: flex;
     align-items: stretch;
   }
-  .auth-page .input-group .btn {
+  .d-flex.align-items-center.justify-content-center.min-vh-100 .input-group .btn {
     padding: 0.65rem 0.9rem;
     font-size: 0.85rem;
     border-radius: 0 10px 10px 0;
   }
-  .auth-page button.btn-primary.w-100 {
+  .d-flex.align-items-center.justify-content-center.min-vh-100 button.btn-primary.w-100 {
     padding: 0.85rem;
     font-size: 1rem;
     font-weight: 700;
   }
-  .auth-page p.text-center {
+  .d-flex.align-items-center.justify-content-center.min-vh-100 p.text-center {
     font-size: 0.9rem;
     text-align: center;
   }

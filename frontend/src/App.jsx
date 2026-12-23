@@ -238,7 +238,7 @@ const AuthPage = ({ mode = 'login' }) => {
 
   return (
     <div className="d-flex align-items-center justify-content-center min-vh-100">
-      <div className="card p-4" style={{ width: '100%', maxWidth: 460 }}>
+      <div className="card p-4" style={{ width: '100%', maxWidth: 'min(460px, 92vw)', padding: '1.5rem 1rem' }}>
         <h3 className="text-center mb-4">{isRegister ? 'Create your account' : 'Login'}</h3>
         {error && <div className="alert alert-social alert-danger" role="alert"><Icon name="alert" size={18} /> {error}</div>}
         {submitted && <FormErrorBanner message="Please fix the fields marked below." onDismiss={() => setSubmitted(false)} />}
