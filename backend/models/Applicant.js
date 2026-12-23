@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
-const sequelize = require('../models/index');
+const bcrypt = require('bcrypt');
+const sequelize = require('./index');
 
 const Applicant = sequelize.define('Applicant', {
   id: {
@@ -8,49 +9,46 @@ const Applicant = sequelize.define('Applicant', {
     primaryKey: true,
   },
   applicantType: {
-    type: DataTypes.ENUM('individual', 'company', 'cooperative', 'church', 'institution'),
+    type: DataTypes.ENUM('individual', 'agent'),
     allowNull: false,
   },
   fullName: {
     type: DataTypes.STRING,
     allowNull: false,
   },
-  NRCOrPassportNumber: {
-    type: DataTypes.STRING,
-  },
-  dateOfBirth: {
-    type: DataTypes.DATE,
-  },
-  gender: {
-    type: DataTypes.STRING,
+  nrcOrPassportNumber: {
+    type: DataTypes.STRING(100),
+    allowNull: false,
   },
   phoneNumber: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(50),
     allowNull: false,
   },
   email: {
+    type: DataTypes.STRING(255),
+    unique: true,
+    allowNull: false,
+  },
+  password: {
     type: DataTypes.STRING,
+    allowNull: false,
   },
-  postalAddress: {
-    type: DataTypes.STRING,
+  role: {
+    type: DataTypes.ENUM('applicant', 'clerk', 'planner', 'director'),
+    allowNull: false,
   },
-  physicalAddress: {
-    type: DataTypes.STRING,
-  },
-  dateCreated: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-  },
-  createdAt: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-  },
-  updatedAt: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
+  status: {
+    type: DataTypes.ENUM('active', 'inactive'),
+    defaultValue: 'active',
   },
 }, {
+  tableName: 'applicants',
+  freezeTableName: true,
   timestamps: false,
 });
+
+Applicant.prototype.matchPassword = async function (enteredPassword) {
+  return await bcrypt.compare(enteredPassword, this.password);
+};
 
 module.exports = Applicant;

@@ -1,5 +1,5 @@
 const { DataTypes } = require('sequelize');
-const sequelize = require('../models/index');
+const sequelize = require('./index');
 
 const Application = sequelize.define('Application', {
   id: {
@@ -12,24 +12,20 @@ const Application = sequelize.define('Application', {
     unique: true,
     allowNull: false,
   },
+  permitType: {
+    type: DataTypes.ENUM('Building Permit', 'Trading Licence', 'Land Allocation'),
+    allowNull: false,
+  },
   category: {
     type: DataTypes.STRING,
-    allowNull: false,
   },
-  type: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  locationWard: {
+  plotNumber: {
     type: DataTypes.STRING,
   },
-  locationTownship: {
+  ward: {
     type: DataTypes.STRING,
   },
-  locationStandNumber: {
-    type: DataTypes.STRING,
-  },
-  locationGPS: {
+  township: {
     type: DataTypes.STRING,
   },
   description: {
@@ -42,15 +38,41 @@ const Application = sequelize.define('Application', {
   purpose: {
     type: DataTypes.STRING,
   },
-  startDate: {
-    type: DataTypes.DATE,
-  },
-  periodRequested: {
-    type: DataTypes.STRING,
-  },
   status: {
-    type: DataTypes.ENUM('submitted', 'under_review', 'inspection', 'decision_pending', 'approved', 'approved_with_conditions', 'rejected', 'expired'),
+    type: DataTypes.ENUM('submitted', 'clerk_review', 'planning_review', 'site_inspection', 'committee', 'director_decision', 'approved', 'rejected'),
     defaultValue: 'submitted',
+  },
+  stage: {
+    type: DataTypes.ENUM('clerk_review', 'planning_review', 'site_inspection', 'committee', 'director_decision', 'completed'),
+    defaultValue: 'clerk_review',
+  },
+  isPaid: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: true,
+  },
+  paymentStatus: {
+    type: DataTypes.ENUM('paid', 'not_paid'),
+    defaultValue: 'paid',
+  },
+  createdBy: {
+    type: DataTypes.UUID,
+    references: { model: 'applicants', key: 'id' },
+  },
+  clerkId: {
+    type: DataTypes.UUID,
+    references: { model: 'applicants', key: 'id' },
+  },
+  plannerId: {
+    type: DataTypes.UUID,
+    references: { model: 'applicants', key: 'id' },
+  },
+  directorId: {
+    type: DataTypes.UUID,
+    references: { model: 'applicants', key: 'id' },
+  },
+  siteId: {
+    type: DataTypes.UUID,
+    references: { model: 'sites', key: 'id' },
   },
   createdAt: {
     type: DataTypes.DATE,

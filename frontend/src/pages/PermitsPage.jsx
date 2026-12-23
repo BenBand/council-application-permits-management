@@ -170,12 +170,7 @@ export default function PermitsPage() {
                         icon="permits"
                         title="No permits yet"
                         description="Create your first permit to begin tracking validity and status."
-                      >
-                        <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>
-                          <Icon name="plus" size={16} />
-                          New permit
-                        </button>
-                      </EmptyState>
+                      />
                     </td>
                   </tr>
                 )}

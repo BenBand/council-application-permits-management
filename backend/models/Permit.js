@@ -45,6 +45,13 @@ const Permit = sequelize.define('Permit', {
   qrCodeUrl: {
     type: DataTypes.STRING,
   },
+  signedBy: {
+    type: DataTypes.UUID,
+    references: { model: 'applicants', key: 'id' },
+  },
+  signedAt: {
+    type: DataTypes.DATE,
+  },
   renewedFrom: {
     type: DataTypes.UUID,
   },

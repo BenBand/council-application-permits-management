@@ -7,13 +7,20 @@ const Inspection = sequelize.define('Inspection', {
     defaultValue: DataTypes.UUIDV4,
     primaryKey: true,
   },
+  applicationId: {
+    type: DataTypes.UUID,
+    allowNull: false,
+    references: { model: 'applications', key: 'id' },
+  },
   siteId: {
     type: DataTypes.UUID,
     allowNull: false,
+    references: { model: 'sites', key: 'id' },
   },
   inspectorId: {
     type: DataTypes.UUID,
     allowNull: false,
+    references: { model: 'applicants', key: 'id' },
   },
   inspectionDate: {
     type: DataTypes.DATE,

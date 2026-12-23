@@ -16,7 +16,7 @@ const Document = sequelize.define('Document', {
     allowNull: false,
   },
   type: {
-    type: DataTypes.ENUM('pdf', 'photo', 'drawing', 'other'),
+    type: DataTypes.ENUM('nrc', 'title_deed', 'site_plan', 'pacra', 'application_form', 'other', 'pdf', 'photo', 'drawing'),
     allowNull: false,
   },
   url: {
@@ -24,12 +24,16 @@ const Document = sequelize.define('Document', {
     allowNull: false,
   },
   relatedTo: {
-    type: DataTypes.ENUM('applicant', 'application', 'site', 'permit'),
+    type: DataTypes.ENUM('application', 'permit'),
     allowNull: false,
   },
   relatedId: {
     type: DataTypes.UUID,
     allowNull: false,
+  },
+  uploadedBy: {
+    type: DataTypes.UUID,
+    references: { model: 'applicants', key: 'id' },
   },
   uploadedAt: {
     type: DataTypes.DATE,

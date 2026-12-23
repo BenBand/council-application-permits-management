@@ -11,13 +11,17 @@ const CaseNote = sequelize.define('CaseNote', {
     type: DataTypes.UUID,
     allowNull: false,
   },
-  userId: {
+  applicantId: {
     type: DataTypes.UUID,
     allowNull: false,
   },
   note: {
     type: DataTypes.TEXT,
     allowNull: false,
+  },
+  isInternal: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: true,
   },
   createdAt: {
     type: DataTypes.DATE,

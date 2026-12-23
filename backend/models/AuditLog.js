@@ -7,7 +7,7 @@ const AuditLog = sequelize.define('AuditLog', {
     defaultValue: DataTypes.UUIDV4,
     primaryKey: true,
   },
-  userId: {
+  applicantId: {
     type: DataTypes.UUID,
     allowNull: false,
   },

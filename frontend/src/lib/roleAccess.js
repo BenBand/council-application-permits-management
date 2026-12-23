@@ -1,56 +1,74 @@
 /**
  * Role-based access control for PACE council permits system.
- *
- * Roles: clerk, planner, surveyor, inspector, committee_secretary, director, auditor
- *
- * null = all authenticated roles may access.
+ * Roles: applicant, clerk, planner, director
  */
 
 export const ROUTE_ROLES = {
   '/': null,
-  '/applicants': null,
-  '/applicants/new': ['clerk', 'director'],
+  '/dashboard': null,
+  '/applications': null,
+  '/applications/new': ['applicant', 'clerk', 'director'],
+  '/applications/:id': null,
+  '/clerk/inbox': ['clerk', 'director'],
+  '/clerk/checklist/:id': ['clerk', 'director'],
+  '/planner/review/:id': ['planner', 'director'],
+  '/planner/inspection/:id': ['planner', 'director'],
+  '/director/decision/:id': ['director'],
+  '/director/dashboard': ['director'],
+  '/director/reassign/:id': ['director'],
   '/sites': null,
-  '/sites/new': ['surveyor', 'director'],
-  '/inspections': ['inspector', 'surveyor', 'director', 'auditor'],
-  '/inspections/new': ['inspector', 'surveyor', 'director'],
-  '/stages': ['planner', 'director', 'auditor'],
-  '/stages/new': ['planner', 'director'],
-  '/case-notes': ['committee_secretary', 'planner', 'director', 'auditor'],
-  '/committees': ['committee_secretary', 'director', 'auditor'],
+  '/sites/new': ['clerk', 'director'],
+  '/inspections': ['clerk', 'planner', 'director'],
+  '/inspections/new': ['clerk', 'planner', 'director'],
+  '/stages': ['clerk', 'planner', 'director'],
+  '/stages/new': ['clerk', 'planner', 'director'],
+  '/case-notes': ['clerk', 'planner', 'director'],
+  '/committees': ['clerk', 'director'],
   '/fee-schedules': null,
   '/fee-schedules/new': ['director'],
   '/documents': null,
-  '/documents/new': ['clerk', 'director'],
-  '/applications': null,
-  '/applications/new': ['clerk', 'director'],
+  '/documents/new': null,
   '/permits': null,
   '/payments': null,
   '/search': null,
+  '/audit-logs': ['director'],
 };
 
 export const canAccess = (role, path) => {
-  const allowed = ROUTE_ROLES[path];
-  if (allowed === null) return true;
-  return Array.isArray(allowed) && allowed.includes(role);
+  // Handle parameterized routes
+  const exact = ROUTE_ROLES[path];
+  if (exact !== undefined) {
+    if (exact === null) return true;
+    return Array.isArray(exact) && exact.includes(role);
+  }
+  // Check parameterized routes
+  for (const [pattern, allowed] of Object.entries(ROUTE_ROLES)) {
+    const regex = new RegExp('^' + pattern.replace(/:[^/]+/g, '[^/]+') + '$');
+    if (regex.test(path)) {
+      if (allowed === null) return true;
+      return Array.isArray(allowed) && allowed.includes(role);
+    }
+  }
+  return false;
 };
 
 export const ROLE_LABELS = {
+  applicant: 'Applicant',
   clerk: 'Clerk',
   planner: 'Planner',
-  surveyor: 'Surveyor',
-  inspector: 'Inspector',
-  committee_secretary: 'Committee Secretary',
   director: 'Director',
-  auditor: 'Auditor',
 };
 
 export const ROLE_DUTIES = {
-  clerk: 'Intake: create applicants, applications, permits and documents.',
-  planner: 'Review: manage applications, stages and review decisions.',
-  surveyor: 'Sites & boundaries: create sites, record GPS and survey data.',
-  inspector: 'Compliance: carry out and update site inspections.',
-  committee_secretary: 'Council committees: schedule meetings, agendas and minutes.',
-  director: 'Oversight: full access to all records and final approvals.',
-  auditor: 'Compliance: read-only access to all records and audit logs.',
+  applicant: 'Submit applications, upload documents, track status and download approved permits.',
+  clerk: 'Receive applications, check documents are complete, register and forward them.',
+  planner: 'Review applications and suggest approval or rejection.',
+  director: 'Final approver and signatory. Signs permits digitally.',
+};
+
+export const ROLE_DASHBOARD_PATH = {
+  applicant: '/applications',
+  clerk: '/clerk/inbox',
+  planner: '/applications',
+  director: '/director/dashboard',
 };

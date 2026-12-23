@@ -20,7 +20,7 @@ const FeeSchedule = sequelize.define('FeeSchedule', {
   },
   currency: {
     type: DataTypes.STRING,
-    defaultValue: 'ZMW',
+    defaultValue: 'kwacha',
   },
   description: {
     type: DataTypes.STRING,
