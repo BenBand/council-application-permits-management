@@ -42,7 +42,7 @@ const formatRole = (role) =>
 
 const displayName = (email) => (email ? email.split('@')[0].replace(/[._-]+/g, ' ') : 'Account');
 
-function Sidebar({ open, onClose }) {
+function Sidebar({ user, onLogout, open, onClose }) {
   return (
     <aside className={`app-sidebar ${open ? 'open' : ''}`}>
       <div className="sidebar-mobile-head">
@@ -165,7 +165,7 @@ export const Shell = ({ user, onLogout }) => {
   return (
     <div className="app-shell">
       {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
-      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar user={user} onLogout={onLogout} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="app-main">
         <Topbar user={user} onLogout={onLogout} onMenuClick={() => setSidebarOpen(true)} />
         <main className="app-content">

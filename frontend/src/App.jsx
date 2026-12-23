@@ -167,7 +167,7 @@ const App = () => {
         <Route path="/login" element={user ? <Navigate to="/" replace /> : <NewAuthPage mode="login" setUser={setUser} />} />
         <Route path="/register" element={user ? <Navigate to="/" replace /> : <NewAuthPage mode="register" setUser={setUser} />} />
 
-        <Route element={<Shell user={user} onLogout={logout} />}>
+        <Route element={user ? <Shell user={user} onLogout={logout} /> : <Navigate to="/login" replace />}>
           <Route path="/" element={<NewDashboardPage />} />
 
           <Route path="/applicants" element={<ApplicantsList />} />
