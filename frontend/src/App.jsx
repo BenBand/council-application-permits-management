@@ -132,6 +132,7 @@ const App = () => {
           {/* Clerk */}
           <Route path="/clerk/inbox" element={<RouteGuard allowedRoles={['clerk', 'director']}><ClerkInbox user={user} /></RouteGuard>} />
           <Route path="/clerk/checklist/:id" element={<RouteGuard allowedRoles={['clerk', 'director']}><ClerkChecklistPage user={user} /></RouteGuard>} />
+          <Route path="/clerk/receipt/:id" element={<RouteGuard allowedRoles={['clerk', 'director']}><ClerkReceiptPage user={user} /></RouteGuard>} />
 
           {/* Planner */}
           <Route path="/planner/review/:id" element={<RouteGuard allowedRoles={['planner', 'director']}><PlannerReviewPage user={user} /></RouteGuard>} />
@@ -204,9 +205,12 @@ const AuthPage = ({ mode = 'login' }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
     setError('');
-    if (!validate()) return;
+    const valid = validate();
+    if (!valid) {
+      setSubmitted(true);
+      return;
+    }
     try {
       const res = await fetch(`${API}/auth/${isRegister ? 'register' : 'login'}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -653,6 +657,7 @@ const ClerkChecklistPage = ({ user }) => {
       <div className="page-header">
         <div><h2>Document Checklist</h2><p>{app.referenceNumber} · {app.applicant?.fullName}</p></div>
         <Link to="/clerk/inbox" className="btn btn-outline-social">Back to Inbox</Link>
+        {docsComplete && <Link to={`/clerk/receipt/${id}`} className="btn btn-primary"><Icon name="documents" size={18} /> Print Acknowledgement Receipt</Link>}
       </div>
 
       <div className="row g-4">
@@ -695,6 +700,95 @@ const ClerkChecklistPage = ({ user }) => {
 };
 
 // ============================================================================
+// Clerk Acknowledgement Receipt (printable)
+// ============================================================================
+const ClerkReceiptPage = ({ user }) => {
+  const { id } = useParams();
+  const [app, setApp] = useState(null);
+  const [checklist, setChecklist] = useState(null);
+  const [applicant, setApplicant] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const headers = { Authorization: `Bearer ${token}` };
+      const [appRes, appFullRes] = await Promise.all([
+        fetch(`${API}/applications/${id}`, { headers }),
+        fetch(`${API}/applicants`, { headers }),
+      ]);
+      const appData = await appRes.json();
+      const allApplicants = await appFullRes.json();
+      setApp(appData);
+      setApplicant(Array.isArray(allApplicants) ? allApplicants.find((a) => a.id === appData.createdBy) : null);
+      setChecklist(appData.clerkChecklists?.[0] || null);
+    } catch { } finally { setLoading(false); }
+  };
+  React.useEffect(() => { load(); }, [id]);
+
+  const printReceipt = () => window.print();
+
+  if (loading) return <LoadingState text="Loading receipt…" />;
+  if (!app) return <div className="py-4">Not found</div>;
+
+  const docsComplete = checklist ? (
+    checklist.nrcAttached && checklist.titleDeedAttached && checklist.sitePlanAttached && checklist.pacraAttached && checklist.applicantDetailsVerified
+  ) : false;
+
+  return (
+    <div className="page-content receipt">
+      <div className="page-header">
+        <div><h2>Acknowledgement Receipt</h2><p>PACE — Permit &amp; Application Council Engine</p></div>
+        <div className="receipt-actions">
+          <button className="btn btn-primary" onClick={printReceipt}><Icon name="printer" size={18} /> Print Receipt</button>
+          <Link to="/clerk/inbox" className="btn btn-outline-social">Back to Inbox</Link>
+        </div>
+      </div>
+
+      <div className="receipt-card">
+        <div className="receipt-header">
+          <strong>LUSAKA CITY COUNCIL</strong>
+          <p>PACE Permit &amp; Application Council Engine</p>
+          <p className="receipt-meta">Application Reference: <strong>{app.referenceNumber}</strong></p>
+          <p className="receipt-meta">Date: {new Date().toLocaleDateString()}</p>
+        </div>
+
+        <div className="receipt-body">
+          <p><strong>Applicant:</strong> {app.applicant?.fullName || (applicant ? applicant.fullName : '—')}</p>
+          <p><strong>NRC / Passport:</strong> {app.applicant?.nrcOrPassportNumber || (applicant ? applicant.nrcOrPassportNumber : '—')}</p>
+          <p><strong>Phone:</strong> {app.applicant?.phoneNumber || (applicant ? applicant.phoneNumber : '—')}</p>
+          <p><strong>Permit Type:</strong> {app.permitType}</p>
+          <p><strong>Category:</strong> {app.category || '—'}</p>
+          <p><strong>Plot Number:</strong> {app.plotNumber || '—'}</p>
+          <p><strong>Ward:</strong> {app.ward || '—'} | <strong>Township:</strong> {app.township || '—'}</p>
+          <p><strong>Description:</strong> {app.description}</p>
+          <p><strong>Status:</strong> {app.status.replace(/_/g, ' ')}</p>
+          <p><strong>Payment:</strong> {app.isPaid ? 'Paid' : 'Not Paid'}</p>
+        </div>
+
+        {docsComplete && (
+          <div className="receipt-body">
+            <p><strong>Clerk Verification:</strong> All documents verified (NRC, Title Deed, Site Plan, PACRA, applicant details).</p>
+            <p><strong>Clerk Notes:</strong> {checklist.clerkNotes || 'Documents complete, forwarded to Planning.'}</p>
+            <p><strong>Action:</strong> Application accepted and forwarded to Planner for technical review.</p>
+          </div>
+        )}
+
+        <div className="receipt-footer">
+          <p>This acknowledgement confirms receipt of your application. It is NOT a permit approval.</p>
+          <p>Track your application status at the PACE portal using reference number {app.referenceNumber}.</p>
+        </div>
+      </div>
+
+      <div className="receipt-hint" style={{ marginTop: 14, fontSize: '0.85rem', color: 'var(--muted)' }}>
+        Tip: Use the Print Receipt button above (or Ctrl+P / Cmd+P) to print or save as PDF.
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
 // Planner Review
 // ============================================================================
 const PlannerReviewPage = ({ user }) => {
@@ -703,13 +797,16 @@ const PlannerReviewPage = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [recommendation, setRecommendation] = useState('');
   const [notes, setNotes] = useState('');
+  const [previousApplications, setPreviousApplications] = useState([]);
 
   const load = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
       const res = await fetch(`${API}/applications/${id}`, { headers: { Authorization: `Bearer ${token}` } });
-      setApp(await res.json());
+      const data = await res.json();
+      setApp(data);
+      setPreviousApplications(Array.isArray(data.previousApplications) ? data.previousApplications : []);
     } catch { } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, [id]);
@@ -757,6 +854,18 @@ const PlannerReviewPage = ({ user }) => {
           <p><strong>Clerk Notes:</strong> {app.clerkChecklists?.[0]?.clerkNotes || 'None'}</p>
         </div>
       </div>
+
+      {previousApplications.length > 0 && (
+        <div className="card mb-4">
+          <div className="card-body">
+            <h5>Previous Applications on Same Plot ({app.plotNumber})</h5>
+            <table className="table table-sm mb-0">
+              <thead><tr><th>Reference</th><th>Permit Type</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>{previousApplications.map((p) => <tr key={p.id}><td>{p.referenceNumber}</td><td>{p.permitType}</td><td>{p.status}</td><td>{new Date(p.createdAt).toLocaleDateString()}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <div className="card">
         <div className="card-body">
@@ -850,6 +959,7 @@ const DirectorDecisionPage = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [decisionReason, setDecisionReason] = useState('');
   const [notes, setNotes] = useState('');
+  const [permit, setPermit] = useState(null);
 
   const load = async () => {
     setLoading(true);
@@ -874,7 +984,11 @@ const DirectorDecisionPage = ({ user }) => {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ action, decisionReason, notes }),
       });
-      if (res.ok) { load(); } else { alert('Failed'); }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        load();
+        if (action === 'approve' && data.permit) setPermit(data.permit);
+      } else { alert('Failed'); }
     } catch { alert('Failed'); }
   };
 
@@ -885,7 +999,17 @@ const DirectorDecisionPage = ({ user }) => {
         <Link to="/director/dashboard" className="btn btn-outline-social">Back to Dashboard</Link>
       </div>
 
-      {isApproved && <div className="alert alert-success"><Icon name="check" size={18} /> Application APPROVED. Permit can now be generated.</div>}
+      {isApproved && (
+        <div className="alert alert-success">
+          <Icon name="check" size={18} /> Application APPROVED.
+          {permit ? (
+            <>
+              <br />Permit <strong>{permit.permitNumber}</strong> digitally signed on {new Date(permit.signedAt).toLocaleDateString()}.
+              <br /><Link to={`/permits/number/${permit.permitNumber}`} className="btn btn-sm btn-outline-social mt-2"><Icon name="download" size={16} /> Download Permit</Link>
+            </>
+          ) : 'Permit can now be downloaded.'}
+        </div>
+      )}
       {isRejected && <div className="alert alert-danger"><Icon name="alert" size={18} /> Application REJECTED: {app.caseNotes?.[app.caseNotes.length - 1]?.note || ''}</div>}
 
       {!isApproved && !isRejected && (
@@ -924,7 +1048,7 @@ const DirectorDecisionPage = ({ user }) => {
 // Director Dashboard
 // ============================================================================
 const DirectorDashboard = ({ user }) => {
-  const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
+  const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, approvedThisMonth: 0, rejected: 0, delayedOver14Days: 0, avgDaysToDecision: 0, byWard: [] });
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -948,7 +1072,22 @@ const DirectorDashboard = ({ user }) => {
         <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Pending Decision</span><strong>{stats.pending}</strong></div></div>
         <div className="stat-card tone-pink"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Approved</span><strong>{stats.approved}</strong></div></div>
         <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="alert" size={22} /></div><div className="stat-body"><span>Rejected</span><strong>{stats.rejected}</strong></div></div>
+        <div className="stat-card tone-pink"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Approved This Month</span><strong>{stats.approvedThisMonth}</strong></div></div>
+        <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="alert" size={22} /></div><div className="stat-body"><span>Delayed &gt; 14 Days</span><strong>{stats.delayedOver14Days}</strong></div></div>
+        <div className="stat-card tone-mauve"><div className="stat-icon"><Icon name="calendar" size={22} /></div><div className="stat-body"><span>Avg Days to Decision</span><strong>{stats.avgDaysToDecision}</strong></div></div>
       </div>
+
+      {stats.byWard && stats.byWard.length > 0 && (
+        <div className="card mb-4">
+          <div className="card-body">
+            <h5>Applications by Ward</h5>
+            <table className="table table-sm mb-0">
+              <thead><tr><th>Ward</th><th>Count</th></tr></thead>
+              <tbody>{stats.byWard.map((w) => <tr key={w.ward}><td>{w.ward}</td><td>{w.count}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <div className="card">
         <div className="card-body">
@@ -1378,7 +1517,7 @@ const PermitDetail = ({ user }) => {
   if (error) return <ErrorState title="Not found" message={error} backLabel="Back" backHref="/permits" />;
   if (!permit) return <div className="py-4">Not found</div>;
 
-  const canDownload = user.role === 'applicant' ? permit.status === 'approved' : true;
+  const canDownload = user.role === 'applicant' ? permit.status === 'active' && permit.applicantId === user.id : true;
 
   return (
     <div className="page-content">

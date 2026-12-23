@@ -42,7 +42,7 @@ const CaseNote = require('./models/CaseNote');
 const AuditLog = require('./models/AuditLog');
 const Committee = require('./models/Committee');
 const ClerkChecklist = require('./models/ClerkChecklist');
-const { Op } = require('sequelize');
+const { Op, fn, col, literal } = require('sequelize');
 
 // Associations
 Applicant.hasMany(Application, { foreignKey: 'createdBy', as: 'applications' });
@@ -107,10 +107,36 @@ const requireRole = (...roles) => (req, res, next) => {
   next();
 };
 
-// Scope: applicant sees own; clerk/planner/director see all
+// Scope: applicant sees own; clerk sees clerk_review inbox; planner sees assigned/planning_review;
+// director sees all except applications still at clerk stage
 const scopeToOwn = (req, res, next) => {
-  req._scopeAll = ['clerk', 'planner', 'director'].includes(req.user.role);
+  const { role, id } = req.user;
+  if (role === 'applicant') {
+    req._appScope = { createdBy: id };
+    req._appScopeAll = false;
+  } else if (role === 'clerk') {
+    req._appScope = { stage: 'clerk_review' };
+    req._appScopeAll = false;
+  } else if (role === 'planner') {
+    req._appScope = { [Op.or]: [{ plannerId: id }, { stage: 'planning_review' }] };
+    req._appScopeAll = false;
+  } else {
+    // director: all except those still with the clerk
+    req._appScope = { stage: { [Op.ne]: 'clerk_review' } };
+    req._appScopeAll = false;
+  }
   next();
+};
+
+// Build an access check for a single application by ID
+const canViewApplication = (user, application) => {
+  const { role, id } = user;
+  if (!application) return false;
+  if (role === 'applicant') return application.createdBy === id;
+  if (role === 'clerk') return application.stage === 'clerk_review';
+  if (role === 'planner') return application.plannerId === id || application.stage === 'planning_review';
+  if (role === 'director') return application.stage !== 'clerk_review';
+  return false;
 };
 
 // Generate reference number: LCC/PACE/2026/00124
@@ -136,13 +162,14 @@ const STAGE_FLOW = {
   director_decision: 'completed',
 };
 
-// Status mapping per stage
+// Status mapping per stage (distinct, user-visible statuses)
+// Submitted > Under Review > Site Inspection > Committee > Decision Pending > Approved/Rejected
 const STAGE_STATUS = {
   clerk_review: 'submitted',
   planning_review: 'under_review',
-  site_inspection: 'under_review',
-  committee: 'under_review',
-  director_decision: 'under_review',
+  site_inspection: 'site_inspection',
+  committee: 'committee',
+  director_decision: 'director_decision',
 };
 
 // Check if user can advance application to next stage
@@ -200,9 +227,8 @@ app.post('/api/auth/login', async (req, res) => {
 // Get applications - role-scoped
 app.get('/api/applications', authenticateToken, scopeToOwn, async (req, res) => {
   try {
-    const where = req._scopeAll ? {} : { createdBy: req.user.id };
     const applications = await Application.findAll({
-      where,
+      where: req._appScope,
       include: [{ model: Site, as: 'site' }, { model: ClerkChecklist, as: 'clerkChecklists' }],
       order: [['createdAt', 'DESC']]
     });
@@ -211,7 +237,7 @@ app.get('/api/applications', authenticateToken, scopeToOwn, async (req, res) => 
 });
 
 // Create application - applicant submits, goes to clerk_review
-app.post('/api/applications', authenticateToken, requireRole('applicant', 'clerk', 'director'), async (req, res) => {
+app.post('/api/applications', authenticateToken, requireRole('applicant', 'clerk'), async (req, res) => {
   try {
     const { permitType, category, plotNumber, ward, township, description, size, purpose, siteId } = req.body;
     if (!permitType || !description) {
@@ -244,10 +270,8 @@ app.post('/api/applications', authenticateToken, requireRole('applicant', 'clerk
 // Get application by ID
 app.get('/api/applications/:id', authenticateToken, scopeToOwn, async (req, res) => {
   try {
-    const where = { id: req.params.id };
-    if (!req._scopeAll) where.createdBy = req.user.id;
     const application = await Application.findOne({
-      where,
+      where: { id: req.params.id },
       include: [
         { model: Site, as: 'site' },
         { model: ClerkChecklist, as: 'clerkChecklists' },
@@ -257,11 +281,34 @@ app.get('/api/applications/:id', authenticateToken, scopeToOwn, async (req, res)
       ]
     });
     if (!application) return res.status(404).json({ error: 'Application not found' });
+
+    // Role-based access to a single application
+    if (!canViewApplication(req.user, application)) {
+      return res.status(403).json({ error: 'You cannot view this application.' });
+    }
+
     // Applicant can't see internal notes
     if (req.user.role === 'applicant') {
       application.caseNotes = application.caseNotes.filter(n => !n.isInternal);
     }
-    res.json(application);
+
+    // Planner/Director: history of previous applications on the same plot
+    let previousApplications = [];
+    if (['planner', 'director'].includes(req.user.role) && application.plotNumber) {
+      previousApplications = await Application.findAll({
+        where: {
+          plotNumber: application.plotNumber,
+          id: { [Op.ne]: application.id }
+        },
+        attributes: ['id', 'referenceNumber', 'permitType', 'category', 'status', 'stage', 'createdAt'],
+        order: [['createdAt', 'DESC']],
+        limit: 10
+      });
+    }
+
+    const payload = application.toJSON ? application.toJSON() : application;
+    payload.previousApplications = previousApplications;
+    res.json(payload);
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
@@ -345,12 +392,19 @@ app.patch('/api/applications/:id/planner-action', authenticateToken, requireRole
     if (application.stage !== 'planning_review' && application.stage !== 'site_inspection') {
       return res.status(400).json({ error: 'Application is not at planning review stage' });
     }
+    // Cherry-picking block: a planner cannot take over an application assigned to another planner
+    if (application.plannerId && application.plannerId !== req.user.id) {
+      return res.status(403).json({ error: 'This application is assigned to another planner. You cannot act on it.' });
+    }
+
+    const plannerUpdate = {};
+    if (!application.plannerId) plannerUpdate.plannerId = req.user.id;
 
     if (forwardToDirector) {
       await Application.update({
-        plannerId: req.user.id,
+        ...plannerUpdate,
         stage: 'committee',
-        status: 'under_review'
+        status: STAGE_STATUS.committee
       }, { where: { id: req.params.id } });
       await CaseNote.create({
         applicationId: req.params.id,
@@ -361,8 +415,9 @@ app.patch('/api/applications/:id/planner-action', authenticateToken, requireRole
       });
     } else if (returnToClerk) {
       await Application.update({
+        ...plannerUpdate,
         stage: 'clerk_review',
-        status: 'submitted'
+        status: STAGE_STATUS.clerk_review
       }, { where: { id: req.params.id } });
       await CaseNote.create({
         applicationId: req.params.id,
@@ -372,7 +427,7 @@ app.patch('/api/applications/:id/planner-action', authenticateToken, requireRole
         stage: 'planning_review'
       });
     } else {
-      await Application.update({ plannerId: req.user.id }, { where: { id: req.params.id } });
+      await Application.update({ ...plannerUpdate }, { where: { id: req.params.id } });
       await CaseNote.create({
         applicationId: req.params.id,
         applicantId: req.user.id,
@@ -382,7 +437,8 @@ app.patch('/api/applications/:id/planner-action', authenticateToken, requireRole
       });
     }
 
-    res.json({ ok: true, action, stage: forwardToDirector ? 'committee' : returnToClerk ? 'clerk_review' : application.stage });
+    const newStage = forwardToDirector ? 'committee' : returnToClerk ? 'clerk_review' : application.stage;
+    res.json({ ok: true, action, stage: newStage, status: STAGE_STATUS[newStage] || application.status });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
@@ -400,6 +456,31 @@ app.patch('/api/applications/:id/director-action', authenticateToken, requireRol
     }
 
     if (action === 'approve') {
+      // Stage-gating already ensured the app passed Clerk and Planner.
+      // Auto-generate the signed permit with a QR code on approval.
+      const permitNumber = await generatePermitNumber();
+      const issueDate = new Date();
+      const expiryDate = new Date();
+      expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+      const baseUrl = process.env.CLIENT_ORIGIN
+        ? process.env.CLIENT_ORIGIN.split(',')[0].trim()
+        : `${req.protocol}://${req.get('host')}`;
+      const qrCodeUrl = `${baseUrl}/permits/number/${permitNumber}`;
+
+      const permit = await Permit.create({
+        permitNumber,
+        status: 'active',
+        issueDate,
+        expiryDate,
+        signedBy: req.user.id,
+        signedAt: new Date(),
+        siteId: application.siteId,
+        applicantId: application.createdBy,
+        applicationId: application.id,
+        type: application.permitType,
+        category: application.category
+      });
+
       await Application.update({
         directorId: req.user.id,
         stage: 'completed',
@@ -408,10 +489,11 @@ app.patch('/api/applications/:id/director-action', authenticateToken, requireRol
       await CaseNote.create({
         applicationId: req.params.id,
         applicantId: req.user.id,
-        note: `APPROVED: ${decisionReason || 'Application approved by Director.'}`,
+        note: `APPROVED: ${decisionReason || 'Application approved by Director.'} Permit ${permitNumber} generated and digitally signed.`,
         isInternal: false,
         stage: 'director_decision'
       });
+      return res.json({ ok: true, action, status: 'approved', permit: { permitNumber, qrCodeUrl, issueDate, expiryDate, signedAt: permit.signedAt } });
     } else if (action === 'reject') {
       if (!decisionReason) return res.status(400).json({ error: 'Rejection reason is required' });
       await Application.update({
@@ -460,11 +542,51 @@ app.patch('/api/applications/:id/reassign-planner', authenticateToken, requireRo
 // Director: Dashboard stats
 app.get('/api/dashboard/stats', authenticateToken, requireRole('director'), async (req, res) => {
   try {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+    const pendingStages = ['clerk_review', 'planning_review', 'site_inspection', 'committee', 'director_decision'];
+
     const total = await Application.count();
-    const pending = await Application.count({ where: { stage: ['clerk_review', 'planning_review', 'site_inspection', 'committee', 'director_decision'] } });
-    const approved = await Application.count({ where: { status: 'approved' } });
+    const pending = await Application.count({ where: { stage: pendingStages } });
+    const approvedTotal = await Application.count({ where: { status: 'approved' } });
+    const approvedThisMonth = await Application.count({
+      where: { status: 'approved', updatedAt: { [Op.gte]: monthStart } }
+    });
     const rejected = await Application.count({ where: { status: 'rejected' } });
-    res.json({ total, pending, approved, rejected });
+    const delayedOver14Days = await Application.count({
+      where: { stage: pendingStages, createdAt: { [Op.lte]: fourteenDaysAgo } }
+    });
+
+    const byWardRows = await Application.findAll({
+      attributes: ['ward', [fn('COUNT', col('id')), 'count']],
+      group: ['ward'],
+      where: { ward: { [Op.ne]: null } },
+      order: [[literal('count'), 'DESC']],
+      raw: true
+    });
+    const byWard = byWardRows.map(r => ({ ward: r.ward, count: Number(r.count) }));
+
+    // Average days from submission to decision (approved/rejected)
+    const decided = await Application.findAll({
+      attributes: ['id', 'createdAt', 'updatedAt', 'status'],
+      where: { status: { [Op.in]: ['approved', 'rejected'] } },
+      raw: true
+    });
+    const avgDaysToDecision = decided.length
+      ? (decided.reduce((sum, a) => sum + (new Date(a.updatedAt) - new Date(a.createdAt)), 0) / decided.length) / (1000 * 60 * 60 * 24)
+      : 0;
+
+    res.json({
+      total,
+      pending,
+      approved: approvedTotal,
+      approvedThisMonth,
+      rejected,
+      delayedOver14Days,
+      avgDaysToDecision: Math.round(avgDaysToDecision * 10) / 10,
+      byWard
+    });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
@@ -482,21 +604,33 @@ app.get('/api/applications/search', authenticateToken, async (req, res) => {
   try {
     const { q } = req.query;
     if (!q) return res.json([]);
+    const { role, id } = req.user;
     const where = { [Op.or]: [
       { referenceNumber: { [Op.iLike]: `%${q}%` } },
       { plotNumber: { [Op.iLike]: `%${q}%` } },
+      { '$applicant.nrcOrPassportNumber$': { [Op.iLike]: `%${q}%` } },
     ]};
-    if (!req._scopeAll) where.createdBy = req.user.id;
-    const applications = await Application.findAll({ where, include: [{ model: Applicant, as: 'applicant', attributes: ['fullName', 'nrcOrPassportNumber'] }] });
+    const include = [{ model: Applicant, as: 'applicant', attributes: ['fullName', 'nrcOrPassportNumber'] }];
+
+    if (role === 'applicant') {
+      where.createdBy = id;
+    } else if (role === 'planner') {
+      where[Op.or].push({ plannerId: id }, { stage: 'planning_review' });
+    } else if (role === 'director') {
+      where.stage = { [Op.ne]: 'clerk_review' };
+    }
+    // clerk: walk-in search across all applications (no extra restriction)
+
+    const applications = await Application.findAll({ where, include, order: [['createdAt', 'DESC']] });
     res.json(applications);
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
 // --- Permits ---
 
-app.get('/api/permits', authenticateToken, scopeToOwn, async (req, res) => {
+app.get('/api/permits', authenticateToken, async (req, res) => {
   try {
-    const where = req._scopeAll ? {} : { applicantId: req.user.id };
+    const where = req.user.role === 'applicant' ? { applicantId: req.user.id } : {};
     const permits = await Permit.findAll({
       where,
       include: [{ model: Application, as: 'application' }, { model: Site, as: 'site' }],
@@ -544,9 +678,9 @@ app.get('/api/permits/number/:permitNumber', async (req, res) => {
 
 // --- Documents ---
 
-app.get('/api/documents', authenticateToken, scopeToOwn, async (req, res) => {
+app.get('/api/documents', authenticateToken, async (req, res) => {
   try {
-    const where = req._scopeAll ? {} : { uploadedBy: req.user.id };
+    const where = req.user.role === 'applicant' ? { uploadedBy: req.user.id } : {};
     const documents = await Document.findAll({ where });
     res.json(documents);
   } catch (error) { res.status(500).json({ error: error.message }); }
@@ -596,8 +730,7 @@ app.post('/api/sites', authenticateToken, requireRole('clerk', 'director'), asyn
 // --- Inspections ---
 app.get('/api/inspections', authenticateToken, requireRole('clerk', 'planner', 'director'), async (req, res) => {
   try {
-    const where = req._scopeAll ? {} : { inspectorId: req.user.id };
-    const inspections = await Inspection.findAll({ where, order: [['createdAt', 'DESC']] });
+    const inspections = await Inspection.findAll({ order: [['createdAt', 'DESC']] });
     res.json(inspections);
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
@@ -643,13 +776,41 @@ app.get('/api/case-notes', authenticateToken, async (req, res) => {
   try {
     const where = {};
     if (req.query.applicationId) where.applicationId = req.query.applicationId;
-    if (req.user.role === 'applicant') {
+    const { role, id } = req.user;
+
+    if (role === 'applicant') {
       where.isInternal = false;
-      const applications = await Application.findAll({ where: { createdBy: req.user.id } });
+      const applications = await Application.findAll({ where: { createdBy: id } });
       const appIds = applications.map(a => a.id);
       if (appIds.length === 0) return res.json([]);
       where.applicationId = { [Op.in]: appIds };
+    } else if (role === 'clerk') {
+      const apps = await Application.findAll({
+        where: { [Op.or]: [{ stage: 'clerk_review' }, { clerkId: id }] },
+        attributes: ['id']
+      });
+      const appIds = apps.map(a => a.id);
+      if (req.query.applicationId) {
+        if (!appIds.includes(req.query.applicationId)) return res.json([]);
+      } else {
+        where.applicationId = { [Op.in]: appIds };
+      }
+      where[Op.and] = [{ [Op.or]: [{ isInternal: false }, { applicantId: id }] }];
+    } else if (role === 'planner') {
+      const apps = await Application.findAll({
+        where: { [Op.or]: [{ plannerId: id }, { stage: 'planning_review' }, { stage: 'site_inspection' }, { stage: 'committee' }] },
+        attributes: ['id']
+      });
+      const appIds = apps.map(a => a.id);
+      if (req.query.applicationId) {
+        if (!appIds.includes(req.query.applicationId)) return res.json([]);
+      } else {
+        where.applicationId = { [Op.in]: appIds };
+      }
+      where[Op.and] = [{ [Op.or]: [{ isInternal: false }, { applicantId: id }] }];
     }
+    // director: sees all case notes
+
     const caseNotes = await CaseNote.findAll({ where, order: [['createdAt', 'DESC']] });
     res.json(caseNotes);
   } catch (error) { res.status(500).json({ error: error.message }); }
@@ -692,6 +853,68 @@ app.post('/api/audit-logs', authenticateToken, requireRole('director'), async (r
     const { action, entity, entityId, details, ipAddress } = req.body;
     const auditLog = await AuditLog.create({ applicantId: req.user.id, action, entity, entityId, details, ipAddress });
     res.status(201).json(auditLog);
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// --- Applicants (staff directory, no passwords) ---
+app.get('/api/applicants', authenticateToken, requireRole('clerk', 'planner', 'director'), async (req, res) => {
+  try {
+    const applicants = await Applicant.findAll({
+      attributes: ['id', 'applicantType', 'fullName', 'nrcOrPassportNumber', 'phoneNumber', 'email', 'role', 'status'],
+      order: [['fullName', 'ASC']]
+    });
+    res.json(applicants);
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// --- Management / Town Clerk reports ---
+app.get('/api/reports/summary', authenticateToken, requireRole('director'), async (req, res) => {
+  try {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const quarterStart = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+
+    const total = await Application.count();
+    const byStatus = await Application.findAll({
+      attributes: ['status', [fn('COUNT', col('id')), 'count']],
+      group: ['status'],
+      raw: true
+    });
+    const byStage = await Application.findAll({
+      attributes: ['stage', [fn('COUNT', col('id')), 'count']],
+      group: ['stage'],
+      raw: true
+    });
+    const byPermitType = await Application.findAll({
+      attributes: ['permitType', [fn('COUNT', col('id')), 'count']],
+      group: ['permitType'],
+      raw: true
+    });
+    const byWard = await Application.findAll({
+      attributes: ['ward', [fn('COUNT', col('id')), 'count']],
+      group: ['ward'],
+      where: { ward: { [Op.ne]: null } },
+      raw: true
+    });
+    const approvedThisMonth = await Application.count({ where: { status: 'approved', updatedAt: { [Op.gte]: monthStart } } });
+    const approvedThisQuarter = await Application.count({ where: { status: 'approved', updatedAt: { [Op.gte]: quarterStart } } });
+    const byRole = await Applicant.findAll({
+      attributes: ['role', [fn('COUNT', col('id')), 'count']],
+      group: ['role'],
+      raw: true
+    });
+
+    res.json({
+      generatedAt: now,
+      total,
+      byStatus: byStatus.map(r => ({ status: r.status, count: Number(r.count) })),
+      byStage: byStage.map(r => ({ stage: r.stage, count: Number(r.count) })),
+      byPermitType: byPermitType.map(r => ({ permitType: r.permitType, count: Number(r.count) })),
+      byWard: byWard.map(r => ({ ward: r.ward, count: Number(r.count) })),
+      approvedThisMonth,
+      approvedThisQuarter,
+      byRole: byRole.map(r => ({ role: r.role, count: Number(r.count) }))
+    });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
