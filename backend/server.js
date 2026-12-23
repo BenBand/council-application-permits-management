@@ -181,8 +181,26 @@ const canAdvanceStage = (userRole, currentStage) => {
 };
 
 // Sync and start
-sequelize.sync().then(() => {
+sequelize.sync().then(async () => {
   console.log('Database synced successfully');
+
+  // Seed default users if none exist
+  const count = await Applicant.count();
+  if (count === 0) {
+    const bcrypt = require('bcrypt');
+    const salt = await bcrypt.genSalt(10);
+    const hashedPw = await bcrypt.hash('password123', salt);
+    const defaults = [
+      { applicantType: 'individual', fullName: 'System Director', nrcOrPassportNumber: 'NRC123456', phoneNumber: '+260970000001', email: 'director@council.gov.zm', password: hashedPw, role: 'director', status: 'active' },
+      { applicantType: 'individual', fullName: 'Council Clerk', nrcOrPassportNumber: 'NRC789012', phoneNumber: '+260970000002', email: 'clerk@council.gov.zm', password: hashedPw, role: 'clerk', status: 'active' },
+      { applicantType: 'individual', fullName: 'Town Planner', nrcOrPassportNumber: 'NRC345678', phoneNumber: '+260970000003', email: 'planner@council.gov.zm', password: hashedPw, role: 'planner', status: 'active' },
+      { applicantType: 'individual', fullName: 'Jane Resident', nrcOrPassportNumber: 'NRC901234', phoneNumber: '+260970000004', email: 'applicant@council.gov.zm', password: hashedPw, role: 'applicant', status: 'active' },
+      { applicantType: 'agent', fullName: 'Lusaka Consultants Ltd', nrcOrPassportNumber: 'PACRA56789', phoneNumber: '+260970000005', email: 'agent@council.gov.zm', password: hashedPw, role: 'applicant', status: 'active' },
+    ];
+    await Applicant.bulkCreate(defaults);
+    console.log('Default users seeded (password: password123)');
+  }
+
   app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 }).catch(err => { console.error('Database sync error:', err); process.exit(1); });
 
