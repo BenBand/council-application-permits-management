@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Dropdown } from 'react-bootstrap';
 import { Avatar, Icon } from './ui';
+import { canAccess, ROLE_LABELS } from '../lib/roleAccess';
 
 const navGroups = [
   {
@@ -52,30 +53,38 @@ function Sidebar({ open, onClose }) {
       </div>
 
       <div className="sidebar-nav">
-        {navGroups.map((group) => (
-          <div className="nav-group" key={group.label}>
-            <div className="nav-label">{group.label}</div>
-            {group.items.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={onClose}
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              >
-                <Icon name={item.icon} />
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-          </div>
-        ))}
+        {navGroups
+          .map((group) => {
+            const items = group.items.filter((item) => canAccess(user.role, item.to));
+            if (items.length === 0) return null;
+            return (
+              <div className="nav-group" key={group.label}>
+                <div className="nav-label">{group.label}</div>
+                {items.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    onClick={onClose}
+                    className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                  >
+                    <Icon name={item.icon} />
+                    <span>{item.label}</span>
+                  </NavLink>
+                ))}
+              </div>
+            );
+          })
+          .filter(Boolean)}
       </div>
 
       <div className="sidebar-footer">
-        <Link to="/applications/new" className="btn btn-primary sidebar-cta">
-          <Icon name="plus" size={18} />
-          New application
-        </Link>
+        {canAccess(user.role, '/applications/new') && (
+          <Link to="/applications/new" className="btn btn-primary sidebar-cta">
+            <Icon name="plus" size={18} />
+            New application
+          </Link>
+        )}
       </div>
     </aside>
   );

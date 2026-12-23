@@ -2,10 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { API } from '../api';
 import { Icon, PageHeader, StatusBadge } from '../components/ui';
+import { useSession } from '../App';
+import { ROLE_LABELS, ROLE_DUTIES } from '../lib/roleAccess';
 
 const stat = (label, value, hint, iconName, tone) => ({ label, value, hint, iconName, tone });
 
 export default function DashboardPage() {
+  const { user } = useSession();
   const [applications, setApplications] = useState([]);
   const [permits, setPermits] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -59,6 +62,20 @@ export default function DashboardPage() {
       {msg && <div className="alert alert-social alert-info">{msg}</div>}
 
       <PageHeader title="Dashboard" description="Here is a live summary of your applications and permits." />
+
+      {user && (
+        <div className="panel" style={{ marginBottom: 22 }}>
+          <div className="panel-header">
+            <div>
+              <h2>Your role</h2>
+              <p>{ROLE_LABELS[user.role]}</p>
+            </div>
+          </div>
+          <p style={{ color: 'var(--muted)', fontSize: '0.9rem', margin: '0.4rem 0 0' }}>
+            {ROLE_DUTIES[user.role]}
+          </p>
+        </div>
+      )}
 
       <div className="stat-grid">
         {stats.map((item) => (

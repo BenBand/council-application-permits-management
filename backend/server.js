@@ -192,23 +192,48 @@ const authenticateToken = (req, res, next) => {
   });
 };
 
+// Role-based access control middleware
+// Usage: requireRole('clerk', 'director') — user must have at least one of the listed roles
+const requireRole = (...roles) => (req, res, next) => {
+  if (!req.user || !req.user.role) {
+    return res.status(403).json({ error: 'Access denied. No role assigned.' });
+  }
+  if (!roles.includes(req.user.role)) {
+    return res.status(403).json({
+      error: 'Access denied.',
+      required: roles.join(' or '),
+      current: req.user.role,
+    });
+  }
+  next();
+};
+
+// Director and auditor can see everything; otherwise restrict to own records unless role allows all
+const scopeToOwn = (req, res, next) => {
+  const role = req.user && req.user.role;
+  const allRoles = ['director', 'auditor'];
+  req._scopeAll = allRoles.includes(role);
+  next();
+};
+
 // --- Applicant Routes ---
 
-app.get('/api/applicants', authenticateToken, async (req, res) => {
+app.get('/api/applicants', authenticateToken, scopeToOwn, async (req, res) => {
   try {
-    const applicants = await Applicant.findAll({ order: [['dateCreated', 'DESC']] });
+    const where = req._scopeAll ? {} : { userId: req.user.id };
+    const applicants = await Applicant.findAll({ where, order: [['dateCreated', 'DESC']] });
     res.json(applicants);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-app.post('/api/applicants', authenticateToken, async (req, res) => {
+app.post('/api/applicants', authenticateToken, requireRole('clerk', 'director'), async (req, res) => {
   try {
     const { applicantType, fullName, NRCOrPassportNumber, dateOfBirth, gender, phoneNumber, email, postalAddress, physicalAddress } = req.body;
     const applicant = await Applicant.create({
       applicantType, fullName, NRCOrPassportNumber, dateOfBirth, gender, phoneNumber, email,
-      postalAddress, physicalAddress, createdAt: new Date(), updatedAt: new Date()
+      postalAddress, physicalAddress, userId: req.user.id, createdAt: new Date(), updatedAt: new Date()
     });
     res.status(201).json(applicant);
   } catch (error) {
@@ -218,10 +243,11 @@ app.post('/api/applicants', authenticateToken, async (req, res) => {
 
 // --- Application Routes ---
 
-app.get('/api/applications', authenticateToken, async (req, res) => {
+app.get('/api/applications', authenticateToken, scopeToOwn, async (req, res) => {
   try {
+    const where = req._scopeAll ? {} : { userId: req.user.id };
     const applications = await Application.findAll({
-      where: { userId: req.user.id },
+      where,
       include: [{ model: Applicant, as: 'applicant' }, { model: Site, as: 'site' }],
       order: [['createdAt', 'DESC']]
     });
@@ -231,7 +257,7 @@ app.get('/api/applications', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/applications', authenticateToken, async (req, res) => {
+app.post('/api/applications', authenticateToken, requireRole('clerk', 'director'), async (req, res) => {
   try {
     const { referenceNumber, category, type, description, status, siteId, applicantId } = req.body;
     const application = await Application.create({
@@ -257,10 +283,11 @@ app.get('/api/applications/reference/:referenceNumber', async (req, res) => {
 
 // --- Permit Routes ---
 
-app.get('/api/permits', authenticateToken, async (req, res) => {
+app.get('/api/permits', authenticateToken, scopeToOwn, async (req, res) => {
   try {
+    const where = req._scopeAll ? {} : { userId: req.user.id };
     const permits = await Permit.findAll({
-      where: { userId: req.user.id },
+      where,
       include: [{ model: Application, as: 'application' }, { model: Site, as: 'site' }],
       order: [['createdAt', 'DESC']]
     });
@@ -270,7 +297,7 @@ app.get('/api/permits', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/permits', authenticateToken, async (req, res) => {
+app.post('/api/permits', authenticateToken, requireRole('clerk', 'director'), async (req, res) => {
   try {
     const { permitNumber, status, expiryDate, issueDate, siteId, applicantId, applicationId, type, category } = req.body;
     const permit = await Permit.create({
@@ -282,9 +309,10 @@ app.post('/api/permits', authenticateToken, async (req, res) => {
   }
 });
 
-app.patch('/api/permits/:id/status', authenticateToken, async (req, res) => {
+app.patch('/api/permits/:id/status', authenticateToken, requireRole('clerk', 'director'), async (req, res) => {
   try {
-    await Permit.update({ status: req.body.status }, { where: { id: req.params.id, userId: req.user.id } });
+    const where = req._scopeAll ? { id: req.params.id } : { id: req.params.id, userId: req.user.id };
+    await Permit.update({ status: req.body.status }, { where });
     res.json({ ok: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -304,16 +332,17 @@ app.get('/api/permits/number/:permitNumber', async (req, res) => {
 
 // --- Document Routes ---
 
-app.get('/api/documents', authenticateToken, async (req, res) => {
+app.get('/api/documents', authenticateToken, scopeToOwn, async (req, res) => {
   try {
-    const documents = await Document.findAll({ where: { userId: req.user.id } });
+    const where = req._scopeAll ? {} : { userId: req.user.id };
+    const documents = await Document.findAll({ where });
     res.json(documents);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-app.post('/api/documents', authenticateToken, async (req, res) => {
+app.post('/api/documents', authenticateToken, requireRole('clerk', 'director'), async (req, res) => {
   try {
     const { name, originalName, type, url, relatedTo, relatedId } = req.body;
     const document = await Document.create({ name, originalName, type, url, relatedTo, relatedId, userId: req.user.id });
@@ -334,7 +363,7 @@ app.get('/api/fee-schedules', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/fee-schedules', authenticateToken, async (req, res) => {
+app.post('/api/fee-schedules', authenticateToken, requireRole('director'), async (req, res) => {
   try {
     const { applicationType, category, feeAmount, currency, description } = req.body;
     const feeSchedule = await FeeSchedule.create({ applicationType, category, feeAmount, currency, description, isActive: true });
@@ -348,20 +377,20 @@ app.post('/api/fee-schedules', authenticateToken, async (req, res) => {
 
 // --- Site Routes ---
 
-app.get('/api/sites', authenticateToken, async (req, res) => {
+app.get('/api/sites', authenticateToken, scopeToOwn, async (req, res) => {
   try {
-    const sites = await Site.findAll({ order: [['createdAt', 'DESC']] });
+    const where = req._scopeAll ? {} : { userId: req.user.id };
+    const sites = await Site.findAll({ where, order: [['createdAt', 'DESC']] });
     res.json(sites);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-app.post('/api/sites', authenticateToken, async (req, res) => {
+app.post('/api/sites', authenticateToken, requireRole('surveyor', 'director'), async (req, res) => {
   try {
     const { name, type, locationGPS, boundaryGeojson, description, ward, township } = req.body;
-    const site = await Site.create({ name, type, locationGPS, boundaryGeojson, description, ward, township
-    });
+    const site = await Site.create({ name, type, locationGPS, boundaryGeojson, description, ward, township, userId: req.user.id });
     res.status(201).json(site);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -370,15 +399,17 @@ app.post('/api/sites', authenticateToken, async (req, res) => {
 
 // --- Inspection Routes ---
 
-app.get('/api/inspections', authenticateToken, async (req, res) => {
+app.get('/api/inspections', authenticateToken, requireRole('inspector', 'surveyor', 'director', 'auditor'), async (req, res) => {
   try {
-    const inspections = await Inspection.findAll({ where: { siteId: req.params.siteId } });
+    const where = req._scopeAll ? {} : { inspectorId: req.user.id };
+    const inspections = await Inspection.findAll({ where, order: [['createdAt', 'DESC']] });
+    res.json(inspections);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-app.post('/api/inspections', authenticateToken, async (req, res) => {
+app.post('/api/inspections', authenticateToken, requireRole('inspector', 'surveyor', 'director'), async (req, res) => {
   try {
     const { siteId, inspectorId, inspectionDate, gpsCoordinates, photographs, boundarySketch, findings, recommendation, conditions, validityPeriod } = req.body;
     const inspection = await Inspection.create({
@@ -390,9 +421,10 @@ app.post('/api/inspections', authenticateToken, async (req, res) => {
   }
 });
 
-app.patch('/api/inspections/:id/status', authenticateToken, async (req, res) => {
+app.patch('/api/inspections/:id/status', authenticateToken, requireRole('inspector', 'director'), async (req, res) => {
   try {
-    await Inspection.update({ status: req.body.status }, { where: { id: req.params.id } });
+    const where = req._scopeAll ? { id: req.params.id } : { id: req.params.id, inspectorId: req.user.id };
+    await Inspection.update({ status: req.body.status }, { where });
     res.json({ ok: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -401,19 +433,22 @@ app.patch('/api/inspections/:id/status', authenticateToken, async (req, res) => 
 
 // --- Stage Routes ---
 
-app.get('/api/stages', authenticateToken, async (req, res) => {
+app.get('/api/stages', authenticateToken, requireRole('planner', 'director', 'auditor'), async (req, res) => {
   try {
-    const stages = await Stage.findAll({ where: { applicationId: req.params.applicationId } });
+    const where = {};
+    if (req.query.applicationId) where.applicationId = req.query.applicationId;
+    if (!req._scopeAll) where.assignedTo = req.user.id;
+    const stages = await Stage.findAll({ where, order: [['createdAt', 'DESC']] });
     res.json(stages);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-app.post('/api/stages', authenticateToken, async (req, res) => {
+app.post('/api/stages', authenticateToken, requireRole('planner', 'director'), async (req, res) => {
   try {
-    const { applicationId, name, description, targetDays } = req.body;
-    const stage = await Stage.create({ applicationId, name, description, targetDays, status: 'pending' });
+    const { applicationId, name, description, targetDays, assignedTo } = req.body;
+    const stage = await Stage.create({ applicationId, name, description, targetDays, assignedTo: assignedTo || req.user.id, status: 'pending' });
     res.status(201).json(stage);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -422,16 +457,18 @@ app.post('/api/stages', authenticateToken, async (req, res) => {
 
 // --- Case Note Routes ---
 
-app.get('/api/case-notes', authenticateToken, async (req, res) => {
+app.get('/api/case-notes', authenticateToken, requireRole('committee_secretary', 'planner', 'director', 'auditor'), async (req, res) => {
   try {
-    const caseNotes = await CaseNote.findAll({ where: { applicationId: req.params.applicationId } });
+    const where = {};
+    if (req.query.applicationId) where.applicationId = req.query.applicationId;
+    const caseNotes = await CaseNote.findAll({ where, order: [['createdAt', 'DESC']] });
     res.json(caseNotes);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-app.post('/api/case-notes', authenticateToken, async (req, res) => {
+app.post('/api/case-notes', authenticateToken, requireRole('committee_secretary', 'planner', 'director'), async (req, res) => {
   try {
     const { applicationId, note } = req.body;
     const caseNote = await CaseNote.create({ applicationId, userId: req.user.id, note });
@@ -443,7 +480,7 @@ app.post('/api/case-notes', authenticateToken, async (req, res) => {
 
 // --- Committee Routes ---
 
-app.get('/api/committees', authenticateToken, async (req, res) => {
+app.get('/api/committees', authenticateToken, requireRole('committee_secretary', 'director', 'auditor'), async (req, res) => {
   try {
     const committees = await Committee.findAll({ order: [['createdAt', 'DESC']] });
     res.json(committees);
@@ -452,7 +489,7 @@ app.get('/api/committees', authenticateToken, async (req, res) => {
   }
 });
 
-app.post('/api/committees', authenticateToken, async (req, res) => {
+app.post('/api/committees', authenticateToken, requireRole('committee_secretary', 'director'), async (req, res) => {
   try {
     const { name, type, quorumRequired, meetingDate, agenda } = req.body;
     const committee = await Committee.create({ name, type, quorumRequired, meetingDate, agenda, status: 'scheduled' });
@@ -462,9 +499,18 @@ app.post('/api/committees', authenticateToken, async (req, res) => {
   }
 });
 
-// --- Audit Log Routes (admin only conceptually) ---
+// --- Audit Log Routes (admin only) ---
 
-app.post('/api/audit-logs', authenticateToken, async (req, res) => {
+app.get('/api/audit-logs', authenticateToken, requireRole('director', 'auditor'), async (req, res) => {
+  try {
+    const auditLogs = await AuditLog.findAll({ order: [['createdAt', 'DESC']] });
+    res.json(auditLogs);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/audit-logs', authenticateToken, requireRole('director', 'auditor'), async (req, res) => {
   try {
     const { action, entity, entityId, details, ipAddress } = req.body;
     const auditLog = await AuditLog.create({ userId: req.user.id, action, entity, entityId, details, ipAddress });

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Modal } from 'react-bootstrap';
 import { API } from '../api';
 import { EmptyState, Icon, LoadingState, PageHeader, StatusBadge } from '../components/ui';
+import { useSession } from '../App';
+import { canAccess } from '../lib/roleAccess';
 
 const emptyPermit = {
   permitNumber: '',
@@ -16,6 +18,7 @@ const emptyPermit = {
 };
 
 export default function PermitsPage() {
+  const { user } = useSession();
   const [permits, setPermits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState('');
@@ -129,10 +132,12 @@ export default function PermitsPage() {
         title="Permits"
         description="Manage issued permits, statuses, expiry dates, and supporting records."
       >
-        <button type="button" className="btn btn-primary" onClick={() => setShowModal(true)}>
-          <Icon name="plus" size={18} />
-          New permit
-        </button>
+        {canAccess(user.role, '/applicants/new') && (
+          <button type="button" className="btn btn-primary" onClick={() => setShowModal(true)}>
+            <Icon name="plus" size={18} />
+            New permit
+          </button>
+        )}
       </PageHeader>
 
       {loading ? (

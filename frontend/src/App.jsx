@@ -8,12 +8,14 @@ import {
   ErrorState,
   OfflineBanner,
   NoSearchResults,
+  PermissionDenied,
   SessionExpired,
   FormField,
   FormErrorBanner,
 } from './components/ux';
 import { API } from './api';
 import { useOnlineStatus, useNetworkStatus } from './hooks/useNetworkStatus';
+import { canAccess } from './lib/roleAccess';
 import NewDashboardPage from './pages/DashboardPage';
 import NewAuthPage from './pages/AuthPage';
 import NewPermitsPage from './pages/PermitsPage';
@@ -26,6 +28,24 @@ export const useSession = () => {
   const ctx = useContext(SessionContext);
   if (!ctx) throw new Error('useSession must be used within a SessionProvider');
   return ctx;
+};
+
+// Route guard: renders children only if the user's role can access the path,
+// otherwise shows a PermissionDenied state explaining the mismatch.
+const RouteGuard = ({ allowedRoles, children }) => {
+  const { user } = useSession();
+  if (!user) return null;
+  if (allowedRoles === null || canAccess(user.role, window.location.pathname)) {
+    return children;
+  }
+  return (
+    <PermissionDenied
+      required={allowedRoles.join(' or ')}
+      current={user.role}
+      backLabel="Back to dashboard"
+      backHref="/"
+    />
+  );
 };
 
 const App = () => {
@@ -151,28 +171,61 @@ const App = () => {
           <Route path="/" element={<NewDashboardPage />} />
 
           <Route path="/applicants" element={<ApplicantsList />} />
-          <Route path="/applicants/new" element={<ApplicantForm />} />
+          <Route
+            path="/applicants/new"
+            element={<RouteGuard allowedRoles={['clerk', 'director']}><ApplicantForm /></RouteGuard>}
+          />
 
           <Route path="/sites" element={<SitesList />} />
-          <Route path="/sites/new" element={<SiteForm />} />
+          <Route
+            path="/sites/new"
+            element={<RouteGuard allowedRoles={['surveyor', 'director']}><SiteForm /></RouteGuard>}
+          />
 
-          <Route path="/inspections" element={<InspectionsList />} />
-          <Route path="/inspections/new" element={<InspectionForm />} />
+          <Route
+            path="/inspections"
+            element={<RouteGuard allowedRoles={['inspector', 'surveyor', 'director', 'auditor']}><InspectionsList /></RouteGuard>}
+          />
+          <Route
+            path="/inspections/new"
+            element={<RouteGuard allowedRoles={['inspector', 'surveyor', 'director']}><InspectionForm /></RouteGuard>}
+          />
 
-          <Route path="/stages" element={<StagesList />} />
-          <Route path="/stages/new" element={<StageForm />} />
+          <Route
+            path="/stages"
+            element={<RouteGuard allowedRoles={['planner', 'director', 'auditor']}><StagesList /></RouteGuard>}
+          />
+          <Route
+            path="/stages/new"
+            element={<RouteGuard allowedRoles={['planner', 'director']}><StageForm /></RouteGuard>}
+          />
 
-          <Route path="/case-notes" element={<CaseNotesList />} />
-          <Route path="/committees" element={<CommitteesList />} />
+          <Route
+            path="/case-notes"
+            element={<RouteGuard allowedRoles={['committee_secretary', 'planner', 'director', 'auditor']}><CaseNotesList /></RouteGuard>}
+          />
+          <Route
+            path="/committees"
+            element={<RouteGuard allowedRoles={['committee_secretary', 'director', 'auditor']}><CommitteesList /></RouteGuard>}
+          />
 
           <Route path="/fee-schedules" element={<FeeSchedulesList />} />
-          <Route path="/fee-schedules/new" element={<FeeScheduleForm />} />
+          <Route
+            path="/fee-schedules/new"
+            element={<RouteGuard allowedRoles={['director']}><FeeScheduleForm /></RouteGuard>}
+          />
 
           <Route path="/documents" element={<DocumentsList />} />
-          <Route path="/documents/new" element={<DocumentForm />} />
+          <Route
+            path="/documents/new"
+            element={<RouteGuard allowedRoles={['clerk', 'director']}><DocumentForm /></RouteGuard>}
+          />
 
           <Route path="/applications" element={<ApplicationsList />} />
-          <Route path="/applications/new" element={<ApplicationForm />} />
+          <Route
+            path="/applications/new"
+            element={<RouteGuard allowedRoles={['clerk', 'director']}><ApplicationForm /></RouteGuard>}
+          />
 
           <Route path="/permits" element={<NewPermitsPage />} />
           <Route path="/payments" element={<NewPaymentsPage />} />
