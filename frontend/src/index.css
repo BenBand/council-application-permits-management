@@ -138,6 +138,7 @@ a:hover {
 .btn-primary {
   --bs-btn-bg: linear-gradient(135deg, var(--mauve-500), var(--mauve-700));
   --bs-btn-border-color: transparent;
+  --bs-btn-color: var(--text);
   --bs-btn-hover-bg: linear-gradient(135deg, var(--mauve-600), var(--mauve-800));
   --bs-btn-hover-border-color: transparent;
   --bs-btn-hover-color: var(--mauve-900);
