@@ -178,6 +178,9 @@ const AuthPage = ({ mode = 'login' }) => {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const togglePassword = () => setShowPassword(!showPassword);
 
   const validate = () => {
     const next = {};
@@ -226,13 +229,6 @@ const AuthPage = ({ mode = 'login' }) => {
     } catch { setError(`${isRegister ? 'Registration' : 'Login'} failed. Check your connection.`); }
   };
 
-  const generatePassword = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
-    let pwd = '';
-    for (let i = 0; i < 12; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
-    setForm({ ...form, password: pwd });
-  };
-
   return (
     <div className="d-flex align-items-center justify-content-center min-vh-100">
       <div className="card p-4" style={{ width: '100%', maxWidth: 460 }}>
@@ -255,11 +251,21 @@ const AuthPage = ({ mode = 'login' }) => {
           <div className="form-group mb-3">
             <label className="form-label">Password</label>
             <div className="input-group">
-              <input className={`form-control ${fieldErrors.password ? 'form-control-error' : ''}`} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+              <input className={`form-control ${fieldErrors.password ? 'form-control-error' : ''}`} type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
               {fieldErrors.password && <div className="invalid-feedback d-block">{fieldErrors.password}</div>}
-              <button className="btn btn-outline-secondary" type="button" onClick={generatePassword} style={{ borderLeft: 'none', borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}>
-                <Icon name="key" size={16} /> Generate
+              <button className="btn btn-outline-secondary" type="button" onClick={togglePassword} style={{ borderLeft: 'none', borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}>
+                <Icon name={showPassword ? 'eye-slash' : 'eye'} size={16} />
               </button>
+              {isRegister && (
+                <button className="btn btn-outline-secondary" type="button" onClick={() => {
+                  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+                  let pwd = '';
+                  for (let i = 0; i < 12; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+                  setForm({ ...form, password: pwd });
+                }} style={{ borderLeft: 'none' }}>
+                  <Icon name="key" size={16} /> Generate
+                </button>
+              )}
             </div>
           </div>
           <button className="btn btn-primary w-100" type="submit" style={{ background: 'linear-gradient(135deg, var(--mauve-500), var(--mauve-700))', borderColor: 'var(--mauve-700)' }}>{isRegister ? 'Create account' : 'Log in'}</button>
