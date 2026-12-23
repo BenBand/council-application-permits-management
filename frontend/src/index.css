@@ -2455,3 +2455,207 @@ a:hover {
 }
 
 .success-actions { display: flex; gap: 10; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================================================
+   MOBILE-RESPONSIVE — login/register page and applicant views
+   ============================================================================ */
+
+/* Auth page — center card, full width on mobile */
+@media (max-width: 576px) {
+  .auth-page .d-flex {
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    min-height: auto;
+  }
+  .auth-page .card.p-4 {
+    padding: 1.5rem 1rem !important;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 20px;
+  }
+  .auth-page h3 {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .auth-page .form-group {
+    margin-bottom: 16px;
+  }
+  .auth-page .form-control,
+  .auth-page .form-select {
+    padding: 0.65rem 0.9rem;
+    font-size: 0.95rem;
+  }
+  .auth-page .input-group {
+    display: flex;
+    align-items: stretch;
+  }
+  .auth-page .input-group .btn {
+    padding: 0.65rem 0.9rem;
+    font-size: 0.85rem;
+    border-radius: 0 10px 10px 0;
+  }
+  .auth-page button.btn-primary.w-100 {
+    padding: 0.85rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .auth-page p.text-center {
+    font-size: 0.9rem;
+    text-align: center;
+  }
+}
+
+/* Applicant dashboard + application list — tables scroll horizontally on mobile */
+@media (max-width: 768px) {
+  .table-wrap,
+  .app-table,
+  .card-body .table {
+    overflow-x: auto;
+    display: block;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app-table {
+    min-width: 640px;
+  }
+  .app-table th,
+  .app-table td {
+    white-space: nowrap;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.82rem;
+  }
+  .app-table .actions-col .btn {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  /* Stat cards stack nicely on mobile */
+  .stat-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    padding: 14px 16px;
+  }
+  .stat-body strong {
+    font-size: 1.35rem;
+  }
+
+  /* Quick actions buttons stack vertically on very small screens */
+  .d-flex.gap-2.mt-2 {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .d-flex.gap-2.mt-2 .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .page-content {
+    padding: 20px 16px 56px;
+  }
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .page-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .page-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Application detail card — stack columns on mobile */
+  .application-detail .row,
+  .card .row {
+    flex-direction: column;
+  }
+  .application-detail .col-md-4,
+  .application-detail .col-md-8,
+  .col-md-6 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.6em;
+  }
+
+  .btn-sm {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .payment-tile-grid,
+  .payment-method-grid,
+  .quick-grid,
+  .steps-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .payment-tile,
+  .payment-method-card,
+  .quick-card {
+    padding: 14px 16px;
+  }
+
+  .top-search {
+    max-width: none;
+    width: 100%;
+  }
+  .top-search input {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .topbar-actions .profile-meta {
+    display: none;
+  }
+
+  .app-content {
+    max-width: 100%;
+    padding: 16px 14px 48px;
+  }
+
+  /* Progress stamp on application form — shrink circles on mobile */
+  .progress-stamp .text-center div {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+  }
+  .progress-stamp small {
+    font-size: 0.65rem;
+  }
+}
+
+/* Ensure applicant dashboard stats cards don't overflow on small screens */
+@media (max-width: 480px) {
+  .stat-card {
+    padding: 12px 14px;
+  }
+  .stat-body strong {
+    font-size: 1.2rem;
+  }
+  .auth-card {
+    padding: 1.25rem;
+    width: 100%;
+  }
+  .auth-card h2 {
+    font-size: 1.35rem;
+  }
+}

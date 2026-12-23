@@ -594,7 +594,7 @@ const ApplicationForm = ({ user }) => {
       <div className="card mb-4">
         <div className="card-body">
           <h6 className="mb-3">Application Process Progress</h6>
-          <div className="d-flex justify-content-between align-items-center" style={{ gap: '4px' }}>
+          <div className="d-flex justify-content-between align-items-center progress-stamp" style={{ gap: '4px' }}>
             {['Submitted', 'Under Review', 'Site Inspection', 'Committee', 'Approved'].map((step, i) => (
               <div key={step} className="text-center" style={{ flex: 1 }}>
                 <div style={{
