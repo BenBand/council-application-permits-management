@@ -92,9 +92,25 @@ const App = () => {
       </SessionContext.Provider>
     );
   }
-  if (!user) return <SessionContext.Provider value={{ user, setUser, sessionExpired, setSessionExpired, unsavedWork: null, setUnsavedWork: () => {}, logout }}><Navigate to="/login" replace /></SessionContext.Provider>;
-
   const sessionValue = { user, setUser, sessionExpired, setSessionExpired, unsavedWork: null, setUnsavedWork: () => {}, logout };
+
+  // Guard: requires authentication; redirects to /login if not authenticated
+  const AuthGuard = ({ children }) => {
+    if (!user) {
+      navigate('/login', { replace: true });
+      return null;
+    }
+    return children;
+  };
+
+  // Guard: redirects to dashboard if already authenticated (for /login and /register)
+  const RedirectIfAuthenticated = ({ children }) => {
+    if (user) {
+      navigate(ROLE_DASHBOARD_PATH[user.role] || '/dashboard', { replace: true });
+      return null;
+    }
+    return children;
+  };
 
   return (
     <SessionContext.Provider value={sessionValue}>
@@ -105,10 +121,10 @@ const App = () => {
         </div>
       )}
       <Routes>
-        <Route path="/login" element={<AuthPage mode="login" setUser={setUser} />} />
-        <Route path="/register" element={<AuthPage mode="register" setUser={setUser} />} />
+        <Route path="/login" element={<RedirectIfAuthenticated><AuthPage mode="login" setUser={setUser} /></RedirectIfAuthenticated>} />
+        <Route path="/register" element={<RedirectIfAuthenticated><AuthPage mode="register" setUser={setUser} /></RedirectIfAuthenticated>} />
 
-        <Route element={<Shell user={user} onLogout={logout} />}>
+        <Route element={<AuthGuard><Shell user={user} onLogout={logout} /></AuthGuard>}>
           <Route path="/" element={<Navigate to={ROLE_DASHBOARD_PATH[user.role]} replace />} />
           <Route path="/dashboard" element={<DashboardPage user={user} />} />
 
