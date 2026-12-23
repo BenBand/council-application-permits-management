@@ -180,7 +180,7 @@ const AuthPage = ({ mode = 'login' }) => {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const togglePassword = () => setShowPassword(!showPassword);
 
@@ -213,6 +213,7 @@ const AuthPage = ({ mode = 'login' }) => {
       return;
     }
     try {
+      setLoading(true);
       const res = await fetch(`${API}/auth/${isRegister ? 'register' : 'login'}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(isRegister ? {
@@ -231,7 +232,7 @@ const AuthPage = ({ mode = 'login' }) => {
       localStorage.setItem('token', data.token);
       setUser({ id: data.id, email: data.email, role: data.role });
       navigate(ROLE_DASHBOARD_PATH[data.role] || '/dashboard');
-    } catch { setError(`${isRegister ? 'Registration' : 'Login'} failed. Check your connection.`); }
+     } catch { setError(`${isRegister ? 'Registration' : 'Login'} failed. Check your connection.`); } finally { setLoading(false); }
   };
 
   return (
@@ -273,7 +274,7 @@ const AuthPage = ({ mode = 'login' }) => {
               )}
             </div>
           </div>
-          <button className="btn btn-primary w-100" type="submit" style={{ background: 'linear-gradient(135deg, var(--mauve-500), var(--mauve-700))', borderColor: 'var(--mauve-700)' }}>{isRegister ? 'Create account' : 'Log in'}</button>
+          <button className="btn btn-primary w-100" type="submit" disabled={loading} style={{ background: 'linear-gradient(135deg, var(--mauve-500), var(--mauve-700))', borderColor: 'var(--mauve-700)' }}>{loading ? 'Please wait…' : (isRegister ? 'Create account' : 'Log in')}</button>
         </form>
         <p className="text-center mt-3">{isRegister ? 'Already have an account?' : 'Do not have an account?'}{' '}<Link to={isRegister ? '/login' : '/register'} style={{ color: '#0d6efd' }}>{isRegister ? 'Log in' : 'Create an account'}</Link></p>
       </div>
@@ -441,7 +442,7 @@ const DashboardPage = ({ user }) => {
                   <tr key={app.id}><td>{app.referenceNumber}</td><td>{app.permitType}</td>
                     <td><span className={`badge ${app.status === 'approved' ? 'bg-success' : app.status === 'rejected' ? 'bg-danger' : 'bg-secondary'}`}>{app.status.replace(/_/g, ' ')}</span></td>
                     <td>{app.stage?.replace(/_/g, ' ')}</td><td><span className="badge bg-info">{app.isPaid ? 'Paid' : 'Pending'}</span></td>
-                    <td className="actions-col"><Link className="btn btn-sm btn-outline-social" to={`/applications/${app.id}`}>View</Link></td></tr>
+<td className="actions-col"><Link className="btn btn-sm btn-primary" to={`/applications/${app.id}`}>View</Link></td></tr>
                 ))}
               </tbody>
             </table>
