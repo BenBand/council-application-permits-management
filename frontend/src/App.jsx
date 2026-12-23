@@ -21,7 +21,7 @@ export const useSession = () => {
 const RouteGuard = ({ allowedRoles, children }) => {
   const { user } = useSession();
   if (!user) return null;
-  if (allowedRoles === null || canAccess(user.role, window.location.pathname)) {
+  if (!allowedRoles || allowedRoles === null || canAccess(user.role, window.location.pathname)) {
     return children;
   }
   return (

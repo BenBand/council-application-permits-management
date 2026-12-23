@@ -51,7 +51,7 @@ Application.belongsTo(Applicant, { foreignKey: 'createdBy', as: 'applicant' });
 Site.hasMany(Application, { foreignKey: 'siteId', as: 'applications' });
 Application.belongsTo(Site, { foreignKey: 'siteId', as: 'site' });
 
-Application.hasMany(Document, { foreignKey: 'relatedId', constraints: false, scope: { relatedTo: 'application' } });
+Application.hasMany(Document, { foreignKey: 'relatedId', constraints: false, scope: { relatedTo: 'application' }, as: 'documents' });
 Document.belongsTo(Application, { foreignKey: 'relatedId', constraints: false, scope: { relatedTo: 'application' } });
 
 Permit.hasMany(Document, { foreignKey: 'relatedId', constraints: false, scope: { relatedTo: 'permit' } });
@@ -75,12 +75,12 @@ Application.hasMany(Stage, { foreignKey: 'applicationId' });
 Stage.belongsTo(Application, { foreignKey: 'applicationId' });
 
 CaseNote.belongsTo(Application, { foreignKey: 'applicationId' });
-Application.hasMany(CaseNote, { foreignKey: 'applicationId' });
+Application.hasMany(CaseNote, { foreignKey: 'applicationId', as: 'caseNotes' });
 CaseNote.belongsTo(Applicant, { foreignKey: 'applicantId', as: 'author' });
 
 Permit.belongsTo(Applicant, { foreignKey: 'signedBy', as: 'signer' });
 
-Application.hasMany(ClerkChecklist, { foreignKey: 'applicationId' });
+Application.hasMany(ClerkChecklist, { foreignKey: 'applicationId', as: 'clerkChecklists' });
 ClerkChecklist.belongsTo(Application, { foreignKey: 'applicationId' });
 Applicant.hasMany(ClerkChecklist, { foreignKey: 'clerkId' });
 ClerkChecklist.belongsTo(Applicant, { foreignKey: 'clerkId' });
