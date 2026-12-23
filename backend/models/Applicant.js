@@ -11,6 +11,7 @@ const Applicant = sequelize.define('Applicant', {
   applicantType: {
     type: DataTypes.ENUM('individual', 'agent'),
     allowNull: false,
+    defaultValue: 'individual',
   },
   fullName: {
     type: DataTypes.STRING,
