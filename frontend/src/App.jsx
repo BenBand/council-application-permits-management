@@ -382,8 +382,10 @@ const DashboardPage = ({ user }) => {
 
   if (loading) return <LoadingState text="Loading dashboard…" />;
 
+  const isApplicant = user.role === 'applicant';
+
   const roleHeader = {
-    applicant: { title: 'My Applications', desc: 'Track your submitted applications and download approved permits.' },
+    applicant: { title: 'My Dashboard', desc: 'Track your applications, permits and messages.' },
     clerk: { title: 'Clerk Inbox', desc: 'Review new submissions, verify documents and forward to planners.' },
     planner: { title: 'Planning Review', desc: 'Review applications and recommend approval or rejection.' },
     director: { title: 'Director Dashboard', desc: 'Final approvals, digital signing and management reports.' },
@@ -391,6 +393,76 @@ const DashboardPage = ({ user }) => {
 
   const statusCounts = applications.reduce((acc, a) => { acc[a.status] = (acc[a.status] || 0) + 1; return acc; }, {});
 
+  // Applicant-specific personalized stats
+  if (isApplicant) {
+    const pendingApps = applications.filter(a => a.status !== 'approved' && a.status !== 'rejected');
+    const approvedApps = applications.filter(a => a.status === 'approved');
+    const rejectedApps = applications.filter(a => a.status === 'rejected');
+    const latestApp = applications.length > 0 ? applications[0] : null;
+
+    return (
+      <div className="py-4">
+        <h2>{roleHeader.title}</h2>
+        <p style={{ color: 'var(--muted)', marginBottom: 18 }}>{roleHeader.desc}</p>
+        <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: 22 }}><strong>{ROLE_LABELS[user.role]}:</strong> {ROLE_DUTIES[user.role]}</p>
+
+        <div className="stat-grid">
+          <div className="stat-card tone-mauve"><div className="stat-icon"><Icon name="applications" size={22} /></div><div className="stat-body"><span>My Applications</span><strong>{applications.length}</strong></div></div>
+          <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Pending Review</span><strong>{pendingApps.length}</strong></div></div>
+          <div className="stat-card tone-pink"><div className="stat-icon"><Icon name="check" size={22} /></div><div className="stat-body"><span>Approved</span><strong>{approvedApps.length}</strong></div></div>
+          <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="alert" size={22} /></div><div className="stat-body"><span>Rejected</span><strong>{rejectedApps.length}</strong></div></div>
+          <div className="stat-card tone-pink"><div className="stat-icon"><Icon name="permits" size={22} /></div><div className="stat-body"><span>Permits Issued</span><strong>{permits.length}</strong></div></div>
+        </div>
+
+        {latestApp && (
+          <div className="card mb-4">
+            <div className="card-body">
+              <h5>Latest Application Status</h5>
+              <p><strong>Reference:</strong> {latestApp.referenceNumber}</p>
+              <p><strong>Type:</strong> {latestApp.permitType}</p>
+              <p><strong>Status:</strong> <span className={`badge ${latestApp.status === 'approved' ? 'bg-success' : latestApp.status === 'rejected' ? 'bg-danger' : 'bg-secondary'}`}>{latestApp.status.replace(/_/g, ' ')}</span></p>
+              <p><strong>Stage:</strong> {latestApp.stage?.replace(/_/g, ' ')}</p>
+              <p><strong>Payment:</strong> {latestApp.isPaid ? 'Paid' : 'Pending'}</p>
+              {latestApp.status === 'approved' && permits.length > 0 && (
+                <Link to="/permits" className="btn btn-primary btn-sm mt-2"><Icon name="download" size={16} /> Download Permit</Link>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="card mb-4">
+          <div className="card-header"><strong>My Applications</strong></div>
+          <div className="card-body p-0">
+            <table className="table table-sm mb-0">
+              <thead><tr><th>Reference</th><th>Type</th><th>Status</th><th>Stage</th><th>Paid</th><th className="actions-col">Action</th></tr></thead>
+              <tbody>
+                {applications.length === 0 && <tr><td colSpan="6" className="table-empty">No applications yet. <Link to="/applications/new">Submit your first application</Link></td></tr>}
+                {applications.slice(0, 8).map((app) => (
+                  <tr key={app.id}><td>{app.referenceNumber}</td><td>{app.permitType}</td>
+                    <td><span className={`badge ${app.status === 'approved' ? 'bg-success' : app.status === 'rejected' ? 'bg-danger' : 'bg-secondary'}`}>{app.status.replace(/_/g, ' ')}</span></td>
+                    <td>{app.stage?.replace(/_/g, ' ')}</td><td><span className="badge bg-info">{app.isPaid ? 'Paid' : 'Pending'}</span></td>
+                    <td className="actions-col"><Link className="btn btn-sm btn-outline-social" to={`/applications/${app.id}`}>View</Link></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-body">
+            <h5>Quick Actions</h5>
+            <div className="d-flex gap-2 mt-2">
+              <Link to="/applications/new" className="btn btn-primary"><Icon name="plus" size={18} /> New Application</Link>
+              <Link to="/permits" className="btn btn-outline-social"><Icon name="permits" size={18} /> My Permits</Link>
+              <Link to="/profile" className="btn btn-outline-social"><Icon name="applications" size={18} /> My Profile</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Staff dashboard (clerk, planner, director)
   return (
     <div className="py-4">
       <h2>{roleHeader.title}</h2>
