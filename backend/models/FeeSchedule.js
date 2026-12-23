@@ -37,6 +37,10 @@ const FeeSchedule = sequelize.define('FeeSchedule', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'fee_schedules',
+  timestamps: false,
 });
 
 module.exports = FeeSchedule;

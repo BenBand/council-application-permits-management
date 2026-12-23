@@ -63,6 +63,10 @@ const Permit = sequelize.define('Permit', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'permits',
+  timestamps: false,
 });
 
 module.exports = Permit;

@@ -42,6 +42,10 @@ const Stage = sequelize.define('Stage', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'stages',
+  timestamps: false,
 });
 
 module.exports = Stage;

@@ -31,12 +31,12 @@ app.use((req, res, next) => {
 
 // Import all models
 const Applicant = require('./models/Applicant');
+const Site = require('./models/Site');
 const Application = require('./models/Application');
 const Permit = require('./models/Permit');
 const Document = require('./models/Document');
 const FeeSchedule = require('./models/FeeSchedule');
 const Inspection = require('./models/Inspection');
-const Site = require('./models/Site');
 const Stage = require('./models/Stage');
 const CaseNote = require('./models/CaseNote');
 const AuditLog = require('./models/AuditLog');

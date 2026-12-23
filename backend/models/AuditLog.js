@@ -33,6 +33,8 @@ const AuditLog = sequelize.define('AuditLog', {
     defaultValue: DataTypes.NOW,
   },
 }, {
+  freezeTableName: true,
+  tableName: 'audit_logs',
   timestamps: false,
 });
 

@@ -34,6 +34,9 @@ const Site = sequelize.define('Site', {
   township: {
     type: DataTypes.STRING,
   },
+  plotNumber: {
+    type: DataTypes.STRING(100),
+  },
   createdAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
@@ -42,6 +45,10 @@ const Site = sequelize.define('Site', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'sites',
+  timestamps: false,
 });
 
 module.exports = Site;

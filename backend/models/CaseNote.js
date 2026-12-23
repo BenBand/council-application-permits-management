@@ -28,6 +28,8 @@ const CaseNote = sequelize.define('CaseNote', {
     defaultValue: DataTypes.NOW,
   },
 }, {
+  freezeTableName: true,
+  tableName: 'case_notes',
   timestamps: false,
 });
 

@@ -40,6 +40,8 @@ const Document = sequelize.define('Document', {
     defaultValue: DataTypes.NOW,
   },
 }, {
+  freezeTableName: true,
+  tableName: 'documents',
   timestamps: false,
 });
 

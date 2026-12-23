@@ -60,6 +60,10 @@ const Inspection = sequelize.define('Inspection', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'inspections',
+  timestamps: false,
 });
 
 module.exports = Inspection;

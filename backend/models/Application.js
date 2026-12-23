@@ -82,6 +82,10 @@ const Application = sequelize.define('Application', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'applications',
+  timestamps: false,
 });
 
 module.exports = Application;

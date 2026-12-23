@@ -39,6 +39,10 @@ const Committee = sequelize.define('Committee', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'committees',
+  timestamps: false,
 });
 
 module.exports = Committee;

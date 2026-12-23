@@ -44,6 +44,10 @@ const Payment = sequelize.define('Payment', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'payments',
+  timestamps: false,
 });
 
 module.exports = Payment;
