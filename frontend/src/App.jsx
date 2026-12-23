@@ -162,7 +162,7 @@ const App = () => {
           <Route path="/profile" element={<RouteGuard><ProfilePage user={user} setUser={setUser} /></RouteGuard>} />
           <Route path="/audit-logs" element={<RouteGuard allowedRoles={['director']}><AuditLogsPage user={user} /></RouteGuard>} />
 
-          <Route path="*" element={<NotFound user={user} />} />
+          <Route path="*" element={<Navigate to={ROLE_DASHBOARD_PATH[user.role] || '/dashboard'} replace />} />
         </Route>
       </Routes>
     </SessionContext.Provider>
