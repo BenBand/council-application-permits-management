@@ -1551,15 +1551,95 @@ const FeeScheduleForm = ({ user }) => {
 
 const DocumentsList = ({ user }) => {
   const [documents, setDocuments] = useState([]);
+  const [applications, setApplications] = useState([]);
+  const [docForm, setDocForm] = useState({ name: '', type: '', url: '', relatedTo: 'application', relatedId: '' });
+  const [openForm, setOpenForm] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
+
   React.useEffect(() => {
-    fetch(`${API}/documents`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }).then(r => r.json()).then(d => { setDocuments(d); setLoading(false); }).catch(() => setLoading(false));
+    const loadDocs = async () => {
+      const token = localStorage.getItem('token');
+      const [dRes, aRes] = await Promise.all([
+        fetch(`${API}/documents`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${token}` } }),
+      ]);
+      const docs = await dRes.json();
+      const apps = await aRes.json();
+      setDocuments(Array.isArray(docs) ? docs : []);
+      setApplications(Array.isArray(apps) ? apps : []);
+      setLoading(false);
+    };
+    loadDocs();
   }, []);
+
+  const handleDocSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    if (!docForm.name || !docForm.url || !docForm.relatedId) { setFormError('Name, URL and application are required'); return; }
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/documents`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(docForm) });
+      if (res.ok) {
+        setOpenForm(false);
+        setDocForm({ name: '', type: '', url: '', relatedTo: 'application', relatedId: '' });
+        const d = await fetch(`${API}/documents`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json());
+        setDocuments(Array.isArray(d) ? d : []);
+      } else { setError('Failed to attach document'); }
+    } catch { setError('Failed to attach document'); }
+  };
+
+  const appMissingDocs = applications.filter(a => !(a.documents || []).length);
+
   if (loading) return <LoadingState text="Loading documents…" />;
+
   return (
-    <div className="page-content"><div className="page-header"><div><h2>Documents</h2><p>{documents.length} documents uploaded.</p></div>{canAccess(user.role, '/documents/new') && <Link to="/documents/new" className="btn btn-primary"><Icon name="plus" size={18} /> Upload Document</Link>}</div>
-      {documents.length === 0 && <EmptyState icon="documents" title="No documents yet" description="Upload documents." actionLabel="Upload Document" actionHref="/documents/new" />}
-      {documents.length > 0 && <table className="table table-sm"><thead><tr><th>Name</th><th>Type</th><th>Related</th><th>Uploaded</th></tr></thead><tbody>{documents.map((d, ix) => <tr key={d.id}><td>{d.name}</td><td>{d.type}</td><td>{d.relatedTo}:${d.relatedId}</td><td>{new Date(d.uploadedAt).toLocaleDateString()}</td></tr>)}</tbody></table>}
+    <div className="page-content">
+      <div className="page-header"><div><h2>Documents</h2><p>{documents.length} documents on record.</p></div>
+        {user.role === 'clerk' && (
+          <button className="btn btn-primary" onClick={() => { setFormError(''); setOpenForm(true); }}><Icon name="plus" size={18} /> Add Document</button>
+        )}
+      </div>
+
+      {user.role === 'clerk' && (
+        <div className="card mb-4">
+          <div className="card-body">
+            <h5>Attach Document to Application</h5>
+            <p className="text-muted small mb-3">Select an applicant/application and attach a supporting document.</p>
+            {error && <div className="alert alert-danger">{error}</div>}
+            {formError && <div className="alert alert-danger">{formError}</div>}
+            <form onSubmit={handleDocSubmit} className="row g-3">
+              <div className="col-md-6"><label className="form-label">Applicant / Application</label><select className="form-select" value={docForm.relatedId} onChange={(e) => {
+                const id = e.target.value;
+                const app = applications.find(a => String(a.id) === id);
+                setDocForm({ ...docForm, relatedId: id, relatedTo: 'application', name: app ? `Supporting Document - ${app.referenceNumber}` : '', type: 'other' });
+              }} required>
+                <option value="">Select an application</option>
+                {applications.map((a) => <option key={a.id} value={a.id}>{a.referenceNumber} — {a.permitType || 'Permit'} ({a.applicant?.fullName || 'Applicant'})</option>)}
+              </select></div>
+              <div className="col-md-6"><label className="form-label">Document Type</label><select className="form-select" value={docForm.type} onChange={e => setDocForm({ ...docForm, type: e.target.value })}>
+                <option value="nrc">NRC</option><option value="title_deed">Title Deed</option><option value="site_plan">Site Plan</option><option value="pacra">PACRA Certificate</option><option value="other">Other</option>
+              </select></div>
+              <div className="col-12"><label className="form-label">Document Name</label><input className="form-control" value={docForm.name} onChange={e => setDocForm({ ...docForm, name: e.target.value })} required /></div>
+              <div className="col-12"><label className="form-label">URL / File Path</label><input className="form-control" value={docForm.url} onChange={e => setDocForm({ ...docForm, url: e.target.value })} required placeholder="e.g. uploads/doc.pdf" /></div>
+              <div className="col-12"><button className="btn btn-primary w-100" type="submit">Attach Document</button></div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <div className="card">
+        <div className="card-body p-0">
+          <table className="table table-sm mb-0">
+            <thead><tr><th>Name</th><th>Type</th><th>Related</th><th>Uploaded</th></tr></thead>
+            <tbody>
+              {documents.length === 0 && <tr><td colSpan="4" className="table-empty">No documents yet.</td></tr>}
+              {documents.map((d, ix) => <tr key={d.id}><td>{d.name}</td><td>{d.type}</td><td>{d.relatedTo}:${d.relatedId}</td><td>{new Date(d.uploadedAt).toLocaleDateString()}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 };
