@@ -43,6 +43,7 @@ const formatRole = (role) =>
 const displayName = (email) => (email ? email.split('@')[0].replace(/[._-]+/g, ' ') : 'Account');
 
 function Sidebar({ user, onLogout, open, onClose }) {
+  if (!user) return null;
   return (
     <aside className={`app-sidebar ${open ? 'open' : ''}`}>
       <div className="sidebar-mobile-head">

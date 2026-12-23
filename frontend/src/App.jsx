@@ -94,23 +94,37 @@ const App = () => {
   }
   const sessionValue = { user, setUser, sessionExpired, setSessionExpired, unsavedWork: null, setUnsavedWork: () => {}, logout };
 
-  // Guard: requires authentication; redirects to /login if not authenticated
-  const AuthGuard = ({ children }) => {
-    if (!user) {
+  // Redirect unauthenticated users to login (after render, to avoid navigate-during-render)
+  useEffect(() => {
+    if (!loading && !sessionExpired && !user) {
       navigate('/login', { replace: true });
-      return null;
     }
-    return children;
-  };
+  }, [loading, sessionExpired, user, navigate]);
 
-  // Guard: redirects to dashboard if already authenticated (for /login and /register)
-  const RedirectIfAuthenticated = ({ children }) => {
-    if (user) {
+  // Redirect authenticated users away from /login and /register to their dashboard
+  useEffect(() => {
+    if (user && (window.location.pathname === '/login' || window.location.pathname === '/register')) {
       navigate(ROLE_DASHBOARD_PATH[user.role] || '/dashboard', { replace: true });
-      return null;
     }
-    return children;
-  };
+  }, [user, navigate]);
+
+  if (!user) {
+    return (
+      <SessionContext.Provider value={sessionValue}>
+        {!isOnline && <OfflineBanner onDismiss={dismissOffline} onReconnect={reconnect} />}
+        {isSlow && (
+          <div className="progress-container" style={{ position: 'fixed', top: 'var(--topbar-height)', left: 0, right: 0, zIndex: 1065, marginTop: 0 }}>
+            <div className="progress-track"><div className="progress-fill" style={{ width: `${progressPercent}%` }} /></div>
+          </div>
+        )}
+        <Routes>
+          <Route path="/login" element={<AuthPage mode="login" setUser={setUser} />} />
+          <Route path="/register" element={<AuthPage mode="register" setUser={setUser} />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </SessionContext.Provider>
+    );
+  }
 
   return (
     <SessionContext.Provider value={sessionValue}>
@@ -121,10 +135,7 @@ const App = () => {
         </div>
       )}
       <Routes>
-        <Route path="/login" element={<RedirectIfAuthenticated><AuthPage mode="login" setUser={setUser} /></RedirectIfAuthenticated>} />
-        <Route path="/register" element={<RedirectIfAuthenticated><AuthPage mode="register" setUser={setUser} /></RedirectIfAuthenticated>} />
-
-        <Route element={<AuthGuard><Shell user={user} onLogout={logout} /></AuthGuard>}>
+        <Route element={<Shell user={user} onLogout={logout} />}>
           <Route path="/" element={<Navigate to={ROLE_DASHBOARD_PATH[user.role]} replace />} />
           <Route path="/dashboard" element={<DashboardPage user={user} />} />
 
