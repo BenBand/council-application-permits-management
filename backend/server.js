@@ -885,6 +885,27 @@ app.get('/api/applicants', authenticateToken, requireRole('clerk', 'planner', 'd
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
+// --- Current user profile ---
+app.get('/api/profile', authenticateToken, async (req, res) => {
+  try {
+    const applicant = await Applicant.findByPk(req.user.id, {
+      attributes: ['id', 'applicantType', 'fullName', 'nrcOrPassportNumber', 'phoneNumber', 'email', 'role', 'status']
+    });
+    if (!applicant) return res.status(404).json({ error: 'Profile not found' });
+    res.json(applicant);
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+app.put('/api/profile', authenticateToken, async (req, res) => {
+  try {
+    const { fullName, nrcOrPassportNumber, phoneNumber, email } = req.body;
+    const applicant = await Applicant.findByPk(req.user.id);
+    if (!applicant) return res.status(404).json({ error: 'Profile not found' });
+    await applicant.update({ fullName, nrcOrPassportNumber, phoneNumber, email });
+    res.json({ id: applicant.id, applicantType: applicant.applicantType, fullName: applicant.fullName, nrcOrPassportNumber: applicant.nrcOrPassportNumber, phoneNumber: applicant.phoneNumber, email: applicant.email, role: applicant.role, status: applicant.status });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
 // --- Management / Town Clerk reports ---
 app.get('/api/reports/summary', authenticateToken, requireRole('director'), async (req, res) => {
   try {

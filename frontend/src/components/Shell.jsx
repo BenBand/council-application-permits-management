@@ -80,12 +80,6 @@ function Sidebar({ user, onLogout, open, onClose }) {
       </div>
 
       <div className="sidebar-footer">
-        {canAccess(user.role, '/applications/new') && (
-          <Link to="/applications/new" className="btn btn-primary sidebar-cta">
-            <Icon name="plus" size={18} />
-            New application
-          </Link>
-        )}
       </div>
     </aside>
   );
@@ -144,6 +138,11 @@ function Topbar({ user, onLogout, onMenuClick }) {
             <Icon name="chevron-down" className="profile-chevron" />
           </Dropdown.Toggle>
           <Dropdown.Menu>
+            <Dropdown.Item onClick={() => navigate('/profile')}>
+              <Icon name="applications" size={17} />
+              My Profile
+            </Dropdown.Item>
+            <Dropdown.Divider />
             <Dropdown.Item className="text-danger" onClick={onLogout}>
               <Icon name="logout" size={17} />
               Log out

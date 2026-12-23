@@ -159,6 +159,7 @@ const App = () => {
           <Route path="/permits/number/:permitNumber" element={<PermitDetail user={user} />} />
           <Route path="/payments" element={<PaymentsPage user={user} />} />
           <Route path="/search" element={<SearchPage user={user} />} />
+          <Route path="/profile" element={<RouteGuard><ProfilePage user={user} setUser={setUser} /></RouteGuard>} />
           <Route path="/audit-logs" element={<RouteGuard allowedRoles={['director']}><AuditLogsPage user={user} /></RouteGuard>} />
 
           <Route path="*" element={<NotFound user={user} />} />
@@ -283,6 +284,80 @@ const AuthPage = ({ mode = 'login' }) => {
 // ============================================================================
 // Dashboard (role-specific)
 // ============================================================================
+const ProfilePage = ({ user, setUser }) => {
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [form, setForm] = useState({ fullName: '', nrcOrPassportNumber: '', phoneNumber: '', email: '' });
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/profile`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      setProfile(data);
+      setForm({ fullName: data.fullName || '', nrcOrPassportNumber: data.nrcOrPassportNumber || '', phoneNumber: data.phoneNumber || '', email: data.email || '' });
+    } catch { setError('Failed to load profile'); } finally { setLoading(false); }
+  };
+  React.useEffect(() => { load(); }, []);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    setSuccess('');
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/profile`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) { const d = await res.json().catch(() => ({})); setError(d.error || 'Failed to update profile'); return; }
+      const data = await res.json();
+      setProfile(data);
+      if (setUser) setUser({ ...user, email: data.email });
+      setSuccess('Profile updated successfully.');
+    } catch { setError('Failed to update profile'); } finally { setSaving(false); }
+  };
+
+  if (loading) return <LoadingState text="Loading profile…" />;
+
+  return (
+    <div className="page-content">
+      <div className="page-header">
+        <div><h2>My Profile</h2><p>View and update your personal details.</p></div>
+      </div>
+      {error && <div className="alert alert-social alert-danger" role="alert"><Icon name="alert" size={18} /> {error}</div>}
+      {success && <div className="alert alert-social alert-success" role="alert"><Icon name="check" size={18} /> {success}</div>}
+
+      <div className="card mb-4">
+        <div className="card-body">
+          <h5>Account Information</h5>
+          <p><strong>Role:</strong> {profile?.role}</p>
+          <p><strong>Applicant Type:</strong> {profile?.applicantType}</p>
+          <p><strong>Status:</strong> {profile?.status}</p>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-body">
+          <h5>Edit Personal Details</h5>
+          <form onSubmit={handleSave}>
+            <FormField label="Full Name" id="profile-name" type="text" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
+            <FormField label="NRC / Passport Number" id="profile-nrc" type="text" value={form.nrcOrPassportNumber} onChange={(e) => setForm({ ...form, nrcOrPassportNumber: e.target.value })} required />
+            <FormField label="Phone Number" id="profile-phone" type="text" value={form.phoneNumber} onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })} required />
+            <FormField label="Email Address" id="profile-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+            <button type="submit" className="btn btn-primary mt-3" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const DashboardPage = ({ user }) => {
   const [applications, setApplications] = useState([]);
   const [permits, setPermits] = useState([]);
@@ -297,8 +372,10 @@ const DashboardPage = ({ user }) => {
         fetch(`${API}/applications`, { headers }),
         fetch(`${API}/permits`, { headers }),
       ]);
-      setApplications(Array.isArray(await aRes.json()) ? await aRes.json() : []);
-      setPermits(Array.isArray(await pRes.json()) ? await pRes.json() : []);
+      const apps = await aRes.json();
+      const perms = await pRes.json();
+      setApplications(Array.isArray(apps) ? apps : []);
+      setPermits(Array.isArray(perms) ? perms : []);
     } catch { } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, []);
@@ -364,7 +441,8 @@ const ApplicationsList = ({ user }) => {
     try {
       const token = localStorage.getItem('token');
       const res = await fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${token}` } });
-      setApplications(Array.isArray(await res.json()) ? await res.json() : []);
+      const data = await res.json();
+      setApplications(Array.isArray(data) ? data : []);
     } catch { setApplications([]); } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, []);
