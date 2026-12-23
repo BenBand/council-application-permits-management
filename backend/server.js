@@ -166,13 +166,14 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 // --- Auth ---
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { applicantType, fullName, nrcOrPassportNumber, phoneNumber, email, password, role } = req.body;
+    const { applicantType, fullName, nrcOrPassportNumber, phoneNumber, email, password } = req.body;
     if (!applicantType || !fullName || !nrcOrPassportNumber || !phoneNumber || !email || !password) {
       return res.status(400).json({ error: 'All fields are required' });
     }
+    // Only 'applicant' role can self-register; clerk/planner/director are created by super admin
     const hashedPassword = await bcrypt.hash(password, Number(process.env.BCRYPT_SALT_ROUNDS) || 10);
     const applicant = await Applicant.create({
-      applicantType, fullName, nrcOrPassportNumber, phoneNumber, email, password: hashedPassword, role: role || 'applicant'
+      applicantType, fullName, nrcOrPassportNumber, phoneNumber, email, password: hashedPassword, role: 'applicant'
     });
     const token = jwt.sign({ id: applicant.id, role: applicant.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
     res.status(201).json({ id: applicant.id, fullName: applicant.fullName, email: applicant.email, role: applicant.role, applicantType: applicant.applicantType, phoneNumber: applicant.phoneNumber, nrcOrPassportNumber: applicant.nrcOrPassportNumber, token });

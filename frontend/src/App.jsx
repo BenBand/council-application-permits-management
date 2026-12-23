@@ -174,7 +174,7 @@ const AuthPage = ({ mode = 'login' }) => {
   const { setUser, sessionExpired, setSessionExpired } = useSession();
   const isRegister = mode === 'register';
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'applicant', applicantType: 'individual', nrcOrPassportNumber: '', phoneNumber: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', applicantType: 'individual', nrcOrPassportNumber: '', phoneNumber: '' });
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -207,7 +207,7 @@ const AuthPage = ({ mode = 'login' }) => {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(isRegister ? {
           applicantType: form.applicantType, fullName: form.name, nrcOrPassportNumber: form.nrcOrPassportNumber,
-          phoneNumber: form.phoneNumber, email: form.email, password: form.password, role: form.role || 'applicant',
+          phoneNumber: form.phoneNumber, email: form.email, password: form.password, role: 'applicant',
         } : { email: form.email, password: form.password }),
       });
       if (res.status === 401) { setSessionExpired(true); return; }
@@ -225,33 +225,43 @@ const AuthPage = ({ mode = 'login' }) => {
   };
 
   return (
-    <div className="d-flex align-items-center justify-content-center min-vh-100">
-      <div className="card p-4" style={{ width: '100%', maxWidth: 460 }}>
-        <h3 className="text-center mb-4">{isRegister ? 'Create your account' : 'Login'}</h3>
-        {error && <div className="alert alert-social alert-danger" role="alert"><Icon name="alert" size={18} /> {error}</div>}
-        <FormErrorBanner message="Please fix the fields marked below." onDismiss={() => setError('')} />
-        <form onSubmit={handleSubmit}>
-          {isRegister && (
-            <>
-              <FormField label="Full name" id="reg-name" type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={fieldErrors.name} required />
-              <FormField label="Applicant type" id="reg-applicant-type" as="select" value={form.applicantType} onChange={(e) => setForm({ ...form, applicantType: e.target.value })} error={fieldErrors.applicantType} required>
-                <option value="individual">Individual (resident)</option>
-                <option value="agent">Agent / Consultant</option>
-              </FormField>
-              <FormField label="NRC / Passport number" id="reg-nrc" type="text" value={form.nrcOrPassportNumber} onChange={(e) => setForm({ ...form, nrcOrPassportNumber: e.target.value })} error={fieldErrors.nrcOrPassportNumber} required />
-              <FormField label="Phone number" id="reg-phone" type="text" value={form.phoneNumber} onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })} error={fieldErrors.phoneNumber} required />
-            </>
-          )}
-          <FormField label="Email address" id="reg-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={fieldErrors.email} required />
-          {isRegister && (
-            <div className="form-group"><label className="form-label">Role</label><select className="form-select" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-              <option value="applicant">Applicant</option><option value="clerk">Clerk</option><option value="planner">Planner</option><option value="director">Director</option>
-            </select></div>
-          )}
-          <FormField label="Password" id="reg-password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} error={fieldErrors.password} required />
-          <button className="btn btn-primary w-100" type="submit">{isRegister ? 'Create account' : 'Log in'}</button>
-        </form>
-        <p className="text-center mt-3">{isRegister ? 'Already have an account?' : 'Do not have an account?'}{' '}<Link to={isRegister ? '/login' : '/register'} style={{ color: '#0d6efd' }}>{isRegister ? 'Log in' : 'Create an account'}</Link></p>
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-header">
+          <div className="auth-brand">
+            <span className="brand-mark"><Icon name="shield" size={20} /></span>
+            <span className="brand-text" style={{ fontWeight: 800, fontSize: '1.1rem', letterSpacing: '-0.02em' }}>PACE</span>
+          </div>
+          <h2 className="auth-title">{isRegister ? 'Create your account' : 'Login'}</h2>
+          <p className="auth-subtitle">{isRegister ? 'Join the council permit system' : 'Welcome back to PACE'}</p>
+        </div>
+        <div className="auth-body">
+          {error && <div className="alert alert-social alert-danger" role="alert"><Icon name="alert" size={18} /> {error}</div>}
+          <FormErrorBanner message="Please fix the fields marked below." onDismiss={() => setError('')} />
+          <form onSubmit={handleSubmit}>
+            {isRegister && (
+              <>
+                <FormField label="Full name" id="reg-name" type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={fieldErrors.name} required />
+                <FormField label="Applicant type" id="reg-applicant-type" as="select" value={form.applicantType} onChange={(e) => setForm({ ...form, applicantType: e.target.value })} error={fieldErrors.applicantType} required>
+                  <option value="individual">Individual (resident)</option>
+                  <option value="agent">Agent / Consultant</option>
+                </FormField>
+                <FormField label="NRC / Passport number" id="reg-nrc" type="text" value={form.nrcOrPassportNumber} onChange={(e) => setForm({ ...form, nrcOrPassportNumber: e.target.value })} error={fieldErrors.nrcOrPassportNumber} required />
+                <FormField label="Phone number" id="reg-phone" type="text" value={form.phoneNumber} onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })} error={fieldErrors.phoneNumber} required />
+              </>
+            )}
+            <FormField label="Email address" id="reg-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={fieldErrors.email} required />
+            <FormField label="Password" id="reg-password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} error={fieldErrors.password} required />
+            <button className="btn btn-primary w-100" type="submit">{isRegister ? 'Create account' : 'Log in'}</button>
+          </form>
+        </div>
+        <div className="auth-footer">
+          <p className="mb-0">{isRegister ? 'Already have an account?' : 'Do not have an account?'}{' '}
+            <Link to={isRegister ? '/login' : '/register'} style={{ color: 'var(--mauve-500)', fontWeight: 700 }}>
+              {isRegister ? 'Log in' : 'Create an account'}
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
