@@ -67,8 +67,9 @@ const icons = {
   ),
   payments: (
     <>
-      <line x1="12" y1="1" x2="12" y2="23" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+      <text x="12" y="16" textAnchor="middle" fontSize="14" fontWeight="bold" fill="currentColor">K</text>
+      <line x1="4" y1="10" x2="20" y2="10" stroke="currentColor" strokeWidth="1.5" />
+      <line x1="4" y1="14" x2="20" y2="14" stroke="currentColor" strokeWidth="1.5" />
     </>
   ),
   applicants: (

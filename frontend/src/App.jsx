@@ -531,7 +531,7 @@ const ApplicationsList = ({ user }) => {
         {canCreate && <Link to="/applications/new" className="btn btn-primary"><Icon name="plus" size={18} /> {isApplicant ? 'New Application' : 'Register Application'}</Link>}
       </div>
       {applications.length === 0 && (
-        <EmptyState icon="applications" title={isApplicant ? 'No applications yet' : 'No applications on record'} description={isApplicant ? 'Submit your first application.' : 'No applications to review.'} actionLabel={isApplicant ? 'New Application' : 'Refresh'} actionOnClick={isApplicant ? () => navigate('/applications/new') : load} />
+        <EmptyState icon="applications" title={isApplicant ? 'No applications yet' : 'No applications on record'} description={isApplicant ? 'Submit your first application.' : 'No applications to review.'} />
       )}
       {applications.length > 0 && (
         <table className="table app-table">
@@ -1584,7 +1584,8 @@ const PermitsPage = ({ user }) => {
     try {
       const token = localStorage.getItem('token');
       const res = await fetch(`${API}/permits`, { headers: { Authorization: `Bearer ${token}` } });
-      setPermits(Array.isArray(await res.json()) ? await res.json() : []);
+      const data = await res.json();
+      setPermits(Array.isArray(data) ? data : []);
     } catch { setMsg('Failed to load permits'); } finally { setLoading(false); }
   };
 

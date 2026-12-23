@@ -68,7 +68,7 @@ export const ROLE_DUTIES = {
 };
 
 export const ROLE_DASHBOARD_PATH = {
-  applicant: '/applications',
+  applicant: '/dashboard',
   clerk: '/clerk/inbox',
   planner: '/applications',
   director: '/director/dashboard',
