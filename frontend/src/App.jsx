@@ -552,6 +552,7 @@ const ApplicationsList = ({ user }) => {
 // ============================================================================
 const ApplicationForm = ({ user }) => {
   const [form, setForm] = useState({ permitType: '', category: '', plotNumber: '', ward: '', township: '', description: '', size: '', purpose: '', siteId: '' });
+  const [files, setFiles] = useState([]);
   const [error, setError] = useState('');
   const [sites, setSites] = useState([]);
   const navigate = useNavigate();
@@ -571,7 +572,14 @@ const ApplicationForm = ({ user }) => {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ permitType: form.permitType, category: form.category, plotNumber: form.plotNumber, ward: form.ward, township: form.township, description: form.description, size: form.size, purpose: form.purpose, siteId: form.siteId || null }),
       });
-      if (res.ok) { navigate('/applications'); } else { setError('Failed to submit'); }
+      if (res.ok) {
+        const created = await res.json();
+        for (const file of files) {
+          const dataUrl = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(file); });
+          await fetch(`${API}/documents`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ name: file.name, originalName: file.name, type: file.type || 'application/octet-stream', url: dataUrl, relatedTo: 'application', relatedId: created.id }) });
+        }
+        navigate('/applications');
+      } else { setError('Failed to submit'); }
     } catch { setError('Failed to submit'); }
   };
 
@@ -619,10 +627,11 @@ const ApplicationForm = ({ user }) => {
         <FormField label="Description" id="app-description" as="textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required rows={3} />
         <div className="col-md-6"><label className="form-label">Size</label><input className="form-control" value={form.size} onChange={e => setForm({ ...form, size: e.target.value })} /></div>
         <div className="col-md-6"><label className="form-label">Purpose</label><input className="form-control" value={form.purpose} onChange={e => setForm({ ...form, purpose: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Site</label><select className="form-select" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })}>
-          <option value="">No site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select></div>
-        <div className="col-12"><button className="btn btn-primary w-100" type="submit">{user.role === 'clerk' ? 'Register Application' : 'Submit Application'}</button></div>
+         <div className="col-md-6"><label className="form-label">Site</label><select className="form-select" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })}>
+           <option value="">No site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+         </select></div>
+         <div className="col-12"><label className="form-label">Supporting Documents</label><input type="file" className="form-control" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onChange={(e) => setFiles(Array.from(e.target.files || []))} /></div>
+         <div className="col-12"><button className="btn btn-primary w-100" type="submit">{user.role === 'clerk' ? 'Register Application' : 'Submit Application'}</button></div>
       </form>
     </div>
   );
