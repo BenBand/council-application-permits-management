@@ -94,20 +94,6 @@ const App = () => {
   }
   const sessionValue = { user, setUser, sessionExpired, setSessionExpired, unsavedWork: null, setUnsavedWork: () => {}, logout };
 
-  // Redirect unauthenticated users to login (after render, to avoid navigate-during-render)
-  useEffect(() => {
-    if (!loading && !sessionExpired && !user) {
-      navigate('/login', { replace: true });
-    }
-  }, [loading, sessionExpired, user, navigate]);
-
-  // Redirect authenticated users away from /login and /register to their dashboard
-  useEffect(() => {
-    if (user && (window.location.pathname === '/login' || window.location.pathname === '/register')) {
-      navigate(ROLE_DASHBOARD_PATH[user.role] || '/dashboard', { replace: true });
-    }
-  }, [user, navigate]);
-
   if (!user) {
     return (
       <SessionContext.Provider value={sessionValue}>
