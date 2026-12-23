@@ -253,7 +253,7 @@ const AuthPage = ({ mode = 'login' }) => {
             <div className="input-group">
               <input className={`form-control ${fieldErrors.password ? 'form-control-error' : ''}`} type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
               {fieldErrors.password && <div className="invalid-feedback d-block">{fieldErrors.password}</div>}
-              <button className="btn btn-outline-secondary" type="button" onClick={togglePassword} style={{ borderLeft: 'none', borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}>
+              <button className="btn btn-outline-secondary" type="button" onClick={togglePassword} style={{ borderLeft: 'none', borderTopLeftRadius: 0, borderBottomLeftRadius: 0, background: 'linear-gradient(135deg, var(--mauve-500), var(--mauve-700))', color: '#fff', borderColor: 'var(--mauve-700)' }}>
                 <Icon name={showPassword ? 'eye-slash' : 'eye'} size={16} />
               </button>
               {isRegister && (
@@ -262,7 +262,7 @@ const AuthPage = ({ mode = 'login' }) => {
                   let pwd = '';
                   for (let i = 0; i < 12; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
                   setForm({ ...form, password: pwd });
-                }} style={{ borderLeft: 'none' }}>
+                }} style={{ background: 'linear-gradient(135deg, var(--mauve-500), var(--mauve-700))', color: '#fff', borderColor: 'var(--mauve-700)' }}>
                   <Icon name="key" size={16} /> Generate
                 </button>
               )}
