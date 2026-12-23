@@ -226,6 +226,13 @@ const AuthPage = ({ mode = 'login' }) => {
     } catch { setError(`${isRegister ? 'Registration' : 'Login'} failed. Check your connection.`); }
   };
 
+  const generatePassword = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+    let pwd = '';
+    for (let i = 0; i < 12; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    setForm({ ...form, password: pwd });
+  };
+
   return (
     <div className="d-flex align-items-center justify-content-center min-vh-100">
       <div className="card p-4" style={{ width: '100%', maxWidth: 460 }}>
@@ -245,7 +252,16 @@ const AuthPage = ({ mode = 'login' }) => {
             </>
           )}
           <FormField label="Email address" id="reg-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={fieldErrors.email} required />
-          <FormField label="Password" id="reg-password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} error={fieldErrors.password} required />
+          <div className="form-group mb-3">
+            <label className="form-label">Password</label>
+            <div className="input-group">
+              <input className={`form-control ${fieldErrors.password ? 'form-control-error' : ''}`} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+              {fieldErrors.password && <div className="invalid-feedback d-block">{fieldErrors.password}</div>}
+              <button className="btn btn-outline-secondary" type="button" onClick={generatePassword} style={{ borderLeft: 'none', borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}>
+                <Icon name="key" size={16} /> Generate
+              </button>
+            </div>
+          </div>
           <button className="btn btn-primary w-100" type="submit" style={{ background: 'linear-gradient(135deg, var(--mauve-500), var(--mauve-700))', borderColor: 'var(--mauve-700)' }}>{isRegister ? 'Create account' : 'Log in'}</button>
         </form>
         <p className="text-center mt-3">{isRegister ? 'Already have an account?' : 'Do not have an account?'}{' '}<Link to={isRegister ? '/login' : '/register'} style={{ color: '#0d6efd' }}>{isRegister ? 'Log in' : 'Create an account'}</Link></p>
