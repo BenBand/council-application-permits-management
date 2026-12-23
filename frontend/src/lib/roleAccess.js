@@ -30,7 +30,7 @@ export const ROUTE_ROLES = {
   '/documents': ['clerk', 'planner', 'director'],
   '/documents/new': ['clerk', 'planner', 'director'],
   '/permits': null,
-  '/payments': ['clerk', 'director'],
+  '/payments': ['applicant', 'clerk', 'director'],
   '/search': null,
   '/audit-logs': ['director'],
 };

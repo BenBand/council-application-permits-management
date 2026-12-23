@@ -579,6 +579,35 @@ const ApplicationForm = ({ user }) => {
     <div className="py-4">
       <h2>{user.role === 'clerk' ? 'Register Application' : 'New Application'}</h2>
       {error && <div className="alert alert-danger">{error}</div>}
+
+      {/* Application Process Progress Stamp */}
+      <div className="card mb-4">
+        <div className="card-body">
+          <h6 className="mb-3">Application Process Progress</h6>
+          <div className="d-flex justify-content-between align-items-center" style={{ gap: '4px' }}>
+            {['Submitted', 'Under Review', 'Site Inspection', 'Committee', 'Approved'].map((step, i) => (
+              <div key={step} className="text-center" style={{ flex: 1 }}>
+                <div style={{
+                  width: '32px', height: '32px', borderRadius: '50%', margin: '0 auto 4px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: i === 0 ? '#0d6efd' : '#e9ecef',
+                  color: i === 0 ? '#fff' : '#6c757d',
+                  fontWeight: 'bold', fontSize: '0.85rem',
+                  border: i === 0 ? '2px solid #0d6efd' : '2px solid #dee2e6'
+                }}>
+                  {i + 1}
+                </div>
+                <small style={{ fontSize: '0.7rem', color: i === 0 ? '#0d6efd' : '#6c757d' }}>{step}</small>
+              </div>
+            ))}
+          </div>
+          <div className="progress mt-3" style={{ height: '6px' }}>
+            <div className="progress-bar" role="progressbar" style={{ width: '0%' }} aria-valuenow={0} aria-valuemin={0} aria-valuemax={100}></div>
+          </div>
+          <p className="text-muted small mt-2 mb-0">Step 1 of 5 — Complete the form below to submit your application.</p>
+        </div>
+      </div>
+
       <form onSubmit={handleSubmit} className="row g-3 mb-4">
         <FormField label="Permit Type" id="app-type" as="select" value={form.permitType} onChange={(e) => setForm({ ...form, permitType: e.target.value })} required>
           <option value="">Select type</option><option value="Building Permit">Building Permit</option><option value="Trading Licence">Trading Licence</option><option value="Land Allocation">Land Allocation</option>
