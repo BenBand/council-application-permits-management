@@ -70,6 +70,6 @@ export const ROLE_DUTIES = {
 export const ROLE_DASHBOARD_PATH = {
   applicant: '/dashboard',
   clerk: '/clerk/inbox',
-  planner: '/applications',
+  planner: '/dashboard',
   director: '/director/dashboard',
 };

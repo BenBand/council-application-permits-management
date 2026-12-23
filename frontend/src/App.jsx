@@ -1478,15 +1478,77 @@ const StageForm = ({ user }) => {
 
 const CaseNotesList = ({ user }) => {
   const [caseNotes, setCaseNotes] = useState([]);
+  const [applications, setApplications] = useState([]);
+  const [noteForm, setNoteForm] = useState({ applicationId: '', note: '', isInternal: true });
+  const [openForm, setOpenForm] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
+
   React.useEffect(() => {
-    fetch(`${API}/case-notes`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }).then(r => r.json()).then(d => { setCaseNotes(d); setLoading(false); }).catch(() => setLoading(false));
+    const load = async () => {
+      const token = localStorage.getItem('token');
+      const headers = { Authorization: `Bearer ${token}` };
+      const [nRes, aRes] = await Promise.all([
+        fetch(`${API}/case-notes`, { headers }),
+        fetch(`${API}/applications`, { headers }),
+      ]);
+      const notes = await nRes.json();
+      const apps = await aRes.json();
+      setCaseNotes(Array.isArray(notes) ? notes : []);
+      setApplications(Array.isArray(apps) ? apps : []);
+      setLoading(false);
+    };
+    load();
   }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    if (!noteForm.applicationId || !noteForm.note) { setFormError('Application and note are required'); return; }
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API}/case-notes`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ applicationId: noteForm.applicationId, note: noteForm.note, isInternal: noteForm.isInternal !== false }) });
+      if (res.ok) {
+        setOpenForm(false);
+        setNoteForm({ applicationId: '', note: '', isInternal: true });
+        const d = await fetch(`${API}/case-notes`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json());
+        setCaseNotes(Array.isArray(d) ? d : []);
+      } else { setError('Failed to add note'); }
+    } catch { setError('Failed to add note'); }
+  };
+
+  const appLabel = (id) => { const a = applications.find(x => String(x.id) === String(id)); return a ? a.referenceNumber : '—'; };
+
   if (loading) return <LoadingState text="Loading case notes…" />;
   return (
-    <div className="page-content"><div className="page-header"><div><h2>Internal Case Notes</h2><p>Staff internal comments. Not visible to applicants.</p></div></div>
+    <div className="page-content">
+      <div className="page-header"><div><h2>Internal Case Notes</h2><p>Staff internal comments. Not visible to applicants.</p></div>
+        <button className="btn btn-primary" onClick={() => { setFormError(''); setOpenForm(true); }}><Icon name="plus" size={18} /> Add Note</button>
+      </div>
+
+      {openForm && (
+        <div className="card mb-4">
+          <div className="card-body">
+            <h5>Add Case Note</h5>
+            {formError && <div className="alert alert-danger">{formError}</div>}
+            <form onSubmit={handleSubmit} className="row g-3">
+              <div className="col-md-6"><label className="form-label">Application</label><select className="form-select" value={noteForm.applicationId} onChange={e => setNoteForm({ ...noteForm, applicationId: e.target.value })} required>
+                <option value="">Select an application</option>
+                {applications.map((a) => <option key={a.id} value={a.id}>{a.referenceNumber} — {a.permitType || 'Permit'}</option>)}
+              </select></div>
+              <div className="col-md-6"><label className="form-label">Internal?</label><select className="form-select" value={noteForm.isInternal} onChange={e => setNoteForm({ ...noteForm, isInternal: e.target.value === 'true' })}>
+                <option value="true">Yes (staff only)</option><option value="false">No (applicant visible)</option>
+              </select></div>
+              <div className="col-12"><label className="form-label">Note</label><textarea className="form-control" value={noteForm.note} onChange={e => setNoteForm({ ...noteForm, note: e.target.value })} rows={3} required /></div>
+              <div className="col-12"><button className="btn btn-primary w-100" type="submit">Add Note</button></div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {caseNotes.length === 0 && <EmptyState icon="notes" title="No case notes yet" description="Add internal notes." actionLabel="Add Note" />}
-      {caseNotes.length > 0 && <table className="table table-sm"><thead><tr><th>Application</th><th>Note</th><th>Author</th><th>Internal</th><th>Date</th></tr></thead><tbody>{caseNotes.map((c, ix) => <tr key={c.id}><td>{c.applicationId ? 'App' : '—'}</td><td>{c.note.substring(0,40)}...</td><td>{c.applicantId ? 'Staff' : '—'}</td><td><span className={`badge ${c.isInternal ? 'bg-danger' : 'bg-info'}`}>{c.isInternal ? 'Internal' : 'Public'}</span></td><td>{new Date(c.createdAt).toLocaleDateString()}</td></tr>)}</tbody></table>}
+      {caseNotes.length > 0 && <table className="table table-sm"><thead><tr><th>Application</th><th>Note</th><th>Author</th><th>Internal</th><th>Date</th></tr></thead><tbody>{caseNotes.map((c, ix) => <tr key={c.id}><td>{appLabel(c.applicationId)}</td><td>{c.note.substring(0,60)}...</td><td>{c.author?.fullName || 'Staff'}</td><td><span className={`badge ${c.isInternal ? 'bg-danger' : 'bg-info'}`}>{c.isInternal ? 'Internal' : 'Public'}</span></td><td>{new Date(c.createdAt).toLocaleDateString()}</td></tr>)}</tbody></table>}
     </div>
   );
 };
@@ -1597,12 +1659,12 @@ const DocumentsList = ({ user }) => {
   return (
     <div className="page-content">
       <div className="page-header"><div><h2>Documents</h2><p>{documents.length} documents on record.</p></div>
-        {user.role === 'clerk' && (
-          <button className="btn btn-primary" onClick={() => { setFormError(''); setOpenForm(true); }}><Icon name="plus" size={18} /> Add Document</button>
-        )}
+      {user.role === 'clerk' || user.role === 'planner' && (
+        <button className="btn btn-primary" onClick={() => { setFormError(''); setOpenForm(true); }}><Icon name="plus" size={18} /> Add Document</button>
+      )}
       </div>
 
-      {user.role === 'clerk' && (
+      {user.role === 'clerk' || user.role === 'planner' && (
         <div className="card mb-4">
           <div className="card-body">
             <h5>Attach Document to Application</h5>
