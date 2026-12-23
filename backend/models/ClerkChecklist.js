@@ -10,7 +10,6 @@ const ClerkChecklist = sequelize.define('ClerkChecklist', {
   applicationId: {
     type: DataTypes.UUID,
     allowNull: false,
-    references: { model: 'applications', key: 'id' },
   },
   nrcAttached: {
     type: DataTypes.BOOLEAN,
@@ -41,7 +40,6 @@ const ClerkChecklist = sequelize.define('ClerkChecklist', {
   },
   clerkId: {
     type: DataTypes.UUID,
-    references: { model: 'applicants', key: 'id' },
   },
   reviewedAt: {
     type: DataTypes.DATE,
@@ -55,6 +53,9 @@ const ClerkChecklist = sequelize.define('ClerkChecklist', {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
   },
+}, {
+  freezeTableName: true,
+  tableName: 'clerk_checklists',
 });
 
 module.exports = ClerkChecklist;

@@ -82,6 +82,8 @@ Permit.belongsTo(Applicant, { foreignKey: 'signedBy', as: 'signer' });
 
 Application.hasMany(ClerkChecklist, { foreignKey: 'applicationId' });
 ClerkChecklist.belongsTo(Application, { foreignKey: 'applicationId' });
+Applicant.hasMany(ClerkChecklist, { foreignKey: 'clerkId' });
+ClerkChecklist.belongsTo(Applicant, { foreignKey: 'clerkId' });
 
 // Middleware
 const authenticateToken = (req, res, next) => {
