@@ -698,7 +698,25 @@ const ApplicationDetail = ({ user }) => {
       <div className="row g-4 mt-4">
         <div className="col-md-8">
           <div className="card">
-            <div className="card-header"><strong>Documents</strong></div>
+            <div className="card-header d-flex justify-content-between align-items-center"><strong>Documents</strong>
+             <label className="btn btn-sm btn-primary mb-0" style={{ cursor: 'pointer' }}>
+               Attach File
+               <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" hidden onChange={async (e) => {
+                 const file = e.target.files?.[0];
+                 if (!file) return;
+                 const token = localStorage.getItem('token');
+                 const reader = new FileReader();
+                 reader.onload = async () => {
+                   try {
+                     await fetch(`${API}/documents`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ name: file.name, originalName: file.name, type: file.type || 'application/octet-stream', url: reader.result, relatedTo: 'application', relatedId: app.id }) });
+                     load();
+                   } catch {}
+                 };
+                 reader.readAsDataURL(file);
+                 e.target.value = '';
+               }} />
+             </label>
+           </div>
             <div className="card-body p-0">
               <table className="table table-sm mb-0">
                 <thead><tr><th>Name</th><th>Type</th><th>Uploaded</th></tr></thead>
