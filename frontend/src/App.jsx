@@ -127,7 +127,7 @@ const App = () => {
           <Route path="/dashboard" element={<DashboardPage user={user} />} />
 
           <Route path="/applications" element={<ApplicationsList user={user} />} />
-          <Route path="/applications/new" element={<RouteGuard allowedRoles={['applicant', 'clerk', 'director']}><ApplicationForm user={user} /></RouteGuard>} />
+          <Route path="/applications/new" element={<RouteGuard allowedRoles={['applicant', 'clerk', 'director', 'planner']}><ApplicationForm user={user} /></RouteGuard>} />
           <Route path="/applications/:id" element={<ApplicationDetail user={user} />} />
 
           {/* Clerk */}
@@ -144,10 +144,10 @@ const App = () => {
           <Route path="/director/dashboard" element={<RouteGuard allowedRoles={['director']}><DirectorDashboard user={user} /></RouteGuard>} />
           <Route path="/director/reassign/:id" element={<RouteGuard allowedRoles={['director']}><DirectorReassignPage user={user} /></RouteGuard>} />
 
-          <Route path="/sites" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director']}><SitesList user={user} /></RouteGuard>} />
-          <Route path="/sites/new" element={<RouteGuard allowedRoles={['clerk', 'director']}><SiteForm user={user} /></RouteGuard>} />
-          <Route path="/inspections" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director']}><InspectionsList user={user} /></RouteGuard>} />
-          <Route path="/inspections/new" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director']}><InspectionForm user={user} /></RouteGuard>} />
+          <Route path="/sites" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director', 'applicant']}><SitesList user={user} /></RouteGuard>} />
+          <Route path="/sites/new" element={<RouteGuard allowedRoles={['clerk', 'director', 'applicant', 'planner']}><SiteForm user={user} /></RouteGuard>} />
+          <Route path="/inspections" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director', 'applicant']}><InspectionsList user={user} /></RouteGuard>} />
+          <Route path="/inspections/new" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director', 'applicant']}><InspectionForm user={user} /></RouteGuard>} />
           <Route path="/stages" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director']}><StagesList user={user} /></RouteGuard>} />
           <Route path="/stages/new" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director']}><StageForm user={user} /></RouteGuard>} />
           <Route path="/case-notes" element={<RouteGuard allowedRoles={['clerk', 'planner', 'director']}><CaseNotesList user={user} /></RouteGuard>} />
