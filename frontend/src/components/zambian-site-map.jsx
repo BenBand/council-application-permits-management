@@ -76,10 +76,37 @@ export const ZAMBIA_LOCATIONS = {
   },
 };
 
+const OtherField = ({ id, label, value, other, options, placeholder = 'Select…', required = false }) => {
+  const [manual, setManual] = useState(value === '__other__' ? other : '');
+  const isOther = value === '__other__';
+  return (
+    <div>
+      <label className="form-label">{label}{required && <span className="form-required"> *</span>}</label>
+      <select id={id} className="form-select" value={isOther ? '__other__' : value}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v !== '__other__') setManual('');
+        }}
+        required={!isOther && required}>
+        <option value="">{placeholder}</option>
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+        <option value="__other__">Others…</option>
+      </select>
+      {isOther && (
+        <input className="form-control mt-2" value={manual} placeholder={`Type ${label.toLowerCase()}`} onChange={(e) => setManual(e.target.value)} />
+      )}
+      <input type="hidden" name={id} value={isOther ? manual : value} />
+    </div>
+  );
+};
+
 const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
   const [selected, setSelected] = useState(null);
-  const [manualProvince, setManualProvince] = useState('');
-  const [manualProvinceOther, setManualProvinceOther] = useState('');
+
+  const allWards = [...new Set(Object.values(ZAMBIA_LOCATIONS).flatMap(l => l.wards || []))];
+  const allTownships = [...new Set(Object.values(ZAMBIA_LOCATIONS).flatMap(l => l.townships || []))];
+  const allAreas = [...new Set(Object.values(ZAMBIA_LOCATIONS).flatMap(l => l.areas || []))];
+  const allConstituencies = [...new Set(Object.values(ZAMBIA_LOCATIONS).flatMap(l => l.constituencies || []))];
 
   const handleProvinceClick = (province) => {
     setSelected(province);
@@ -224,39 +251,31 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               const formData = new FormData(e.target);
               const data = {
                 area: formData.get('area') || '',
-                province: manualProvince === '__other__' ? manualProvinceOther : (manualProvince || formData.get('province') || ''),
+                province: formData.get('province') || '',
                 ward: formData.get('ward') || '',
+                township: formData.get('township') || '',
                 zone: formData.get('zone') || '',
                 constituency: formData.get('constituency') || '',
               };
               if (onSelect) onSelect(data);
             }}>
               <div className="col-md-4">
-                <label className="form-label">Area / Place Name</label>
-                <input type="text" className="form-control" name="area" placeholder="e.g. Kabulonga" />
+                <OtherField id="area" label="Area / Place Name" options={allAreas} placeholder="Select area…" />
               </div>
               <div className="col-md-4">
-                <label className="form-label">Province</label>
-                <select className="form-select" name="province" value={manualProvince} onChange={(e) => setManualProvince(e.target.value)}>
-                  <option value="">Select province</option>
-                  {ZAMBIA_PROVINCES.map(p => <option key={p.key} value={p.name}>{p.name}</option>)}
-                  <option value="__other__">Others…</option>
-                </select>
-                {manualProvince === '__other__' && (
-                  <input className="form-control mt-2" value={manualProvinceOther} placeholder="Enter province" onChange={(e) => setManualProvinceOther(e.target.value)} />
-                )}
+                <OtherField id="province" label="Province" options={ZAMBIA_PROVINCES.map(p => p.name)} placeholder="Select province…" />
               </div>
               <div className="col-md-4">
-                <label className="form-label">Ward</label>
-                <input type="text" className="form-control" name="ward" placeholder="e.g. Rhodes Park" />
+                <OtherField id="ward" label="Ward" options={allWards} placeholder="Select ward…" />
               </div>
               <div className="col-md-4">
-                <label className="form-label">Zone</label>
-                <input type="text" className="form-control" name="zone" placeholder="e.g. Zone A" />
+                <OtherField id="township" label="Township" options={allTownships} placeholder="Select township…" />
               </div>
               <div className="col-md-4">
-                <label className="form-label">Constituency</label>
-                <input type="text" className="form-control" name="constituency" placeholder="e.g. Lusaka Central" />
+                <OtherField id="zone" label="Zone" options={['Zone A', 'Zone B', 'Zone C', 'Zone D', 'Zone E']} placeholder="Select zone…" />
+              </div>
+              <div className="col-md-4">
+                <OtherField id="constituency" label="Constituency" options={allConstituencies} placeholder="Select constituency…" />
               </div>
               <div className="col-12">
                 <button type="submit" className="btn btn-primary w-100">Use These Details</button>

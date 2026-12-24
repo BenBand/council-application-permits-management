@@ -2721,12 +2721,46 @@ html, body {
   }
 }
 
+/* Zambian site map card clarity */
+.zambian-site-map-card {
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.zambian-site-map-card .card-body {
+  padding: 1.25rem;
+}
+.zambian-site-map-card h6 {
+  font-size: 1rem;
+  color: var(--mauve-700);
+}
+.site-map-manual-entry {
+  border: 2px dashed var(--mauve-300);
+  background: #faf8fb;
+}
+.site-map-manual-entry .card-body {
+  padding: 1.25rem;
+}
+.site-map-manual-entry h6 {
+  font-size: 1rem;
+  color: var(--mauve-700);
+}
+.site-map-manual-entry .form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--mauve-600);
+}
+.site-map-manual-entry .form-control,
+.site-map-manual-entry .form-select {
+  font-size: 0.9rem;
+}
+.site-map-manual-entry button.btn-primary {
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+}
+
 /* Ensure applicant dashboard stats cards don't overflow on small screens */
 @media (max-width: 480px) {
   .stat-card {
-    padding: 12px 14px;
-  }
-  .stat-body strong {
     font-size: 1.2rem;
   }
   .auth-card {
