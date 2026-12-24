@@ -224,13 +224,20 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
             {/* Lake / divider line */}
             <path d="M130 190 Q 150 210 180 200 Q 210 190 240 200 Q 270 210 300 200" stroke="#bdc3c7" strokeWidth="2" fill="none" strokeDasharray="6 4" />
             <text x="215" y="215" fontSize="11" fill="#7f8c8d" textAnchor="middle">Lake Kariba / Kafue</text>
-          </svg>
 
-          <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12 }}>
-            {ZAMBIA_PROVINCES.map(p => (
-              <span key={p.key} style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#444', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p), lineHeight: 1.2, whiteSpace: 'nowrap' }}>{p.name}</span>
-            ))}
-          </div>
+            {/* Roads */}
+            <path d="M40 150 Q 120 140 200 130 Q 280 120 360 140 Q 440 160 520 150" stroke="#95a5a6" strokeWidth="2" fill="none" strokeDasharray="8 4" />
+            <path d="M200 60 Q 220 120 240 180 Q 260 240 280 300" stroke="#95a5a6" strokeWidth="2" fill="none" strokeDasharray="8 4" />
+            <path d="M100 80 Q 180 100 260 120 Q 340 140 420 160" stroke="#bdc3c7" strokeWidth="1.5" fill="none" />
+            <text x="280" y="115" fontSize="9" fill="#7f8c8d" textAnchor="middle">Great North Rd</text>
+            <text x="250" y="150" fontSize="9" fill="#7f8c8d" textAnchor="middle">Great East Rd</text>
+          </svg>
+        </div>
+
+        <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12 }}>
+          {ZAMBIA_PROVINCES.map(p => (
+            <span key={p.key} style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#444', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p), lineHeight: 1.2, whiteSpace: 'nowrap' }}>{p.name}</span>
+          ))}
         </div>
 
         {selected && (
