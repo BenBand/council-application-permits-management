@@ -22,14 +22,16 @@ export const ZAMBIA_LOCATIONS = {
 };
 
 const OtherField = ({ id, label, value, other, options, placeholder = 'Select…', required = false }) => {
-  const [manual, setManual] = useState(value === '__other__' ? other : '');
-  const isOther = value === '__other__';
+  const [selected, setSelected] = useState(value || '');
+  const [manual, setManual] = useState(value === '__other__' ? (other || '') : '');
+  const isOther = selected === '__other__';
   return (
     <div>
       <label className="form-label">{label}{required && <span className="form-required"> *</span>}</label>
-      <select id={id} className="form-select" value={isOther ? '__other__' : value}
+      <select id={id} className="form-select" value={isOther ? '__other__' : selected}
         onChange={(e) => {
           const v = e.target.value;
+          setSelected(v);
           if (v !== '__other__') setManual('');
         }}
         required={!isOther && required}>
@@ -40,7 +42,7 @@ const OtherField = ({ id, label, value, other, options, placeholder = 'Select…
       {isOther && (
         <input className="form-control mt-2" value={manual} placeholder={`Type ${label.toLowerCase()}`} onChange={(e) => setManual(e.target.value)} />
       )}
-      <input type="hidden" name={id} value={isOther ? manual : value} />
+      <input type="hidden" name={id} value={isOther ? manual : selected} />
     </div>
   );
 };
