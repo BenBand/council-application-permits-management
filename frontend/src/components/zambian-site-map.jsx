@@ -1,0 +1,205 @@
+import React, { useState } from 'react';
+
+const ZAMBIA_PROVINCES = [
+  { key: 'central', name: 'Central', capital: 'Kabwe', color: '#e8a87c' },
+  { key: 'copperbelt', name: 'Copperbelt', capital: 'Ndola', color: '#f1c40f' },
+  { key: 'eastern', name: 'Eastern', capital: 'Chipata', color: '#2ecc71' },
+  { key: 'luapula', name: 'Luapula', capital: 'Mansa', color: '#e74c3c' },
+  { key: 'lusaka', name: 'Lusaka', capital: 'Lusaka', color: '#3498db' },
+  { key: 'muchinga', name: 'Muchinga', capital: 'Chinsali', color: '#9b59b6' },
+  { key: 'northern', name: 'Northern', capital: 'Kasama', color: '#f39c12' },
+  { key: 'northwestern', name: 'North-Western', capital: 'Solwezi', color: '#1abc9c' },
+  { key: 'southern', name: 'Southern', capital: 'Livingstone', color: '#95a5a6' },
+  { key: 'western', name: 'Western', capital: 'Mongu', color: '#34495e' },
+];
+
+const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
+  const [selected, setSelected] = useState(null);
+
+  const handleProvinceClick = (province) => {
+    setSelected(province);
+    if (onSelect) onSelect(province);
+  };
+
+  return (
+    <div className="zambian-site-map-card card">
+      <div className="card-body">
+        <h6 className="mb-3">Zambian Site Map — Select Province</h6>
+        <p className="text-muted small mb-3">Tap a province on the map to auto-fill its name, province, ward and constituency.</p>
+
+        <div style={{ position: 'relative', width: '100%', height: 320, maxWidth: 560, margin: '0 auto 18px' }}>
+          <svg width="100%" height="100%" viewBox="0 0 560 320" preserveAspectRatio="xMidYMid meet" style={{ cursor: 'default' }}>
+            {/* Western */}
+            <path
+              d="M40 140 Q 60 100 110 90 L 130 110 Q 150 130 140 160 L 120 190 Q 90 200 60 180 L 40 150 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'western').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'western'))}
+              data-province="western"
+            />
+            <text x="75" y="135" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Western</text>
+
+            {/* North-Western */}
+            <path
+              d="M130 110 Q 170 70 210 80 Q 230 90 220 120 L 190 150 Q 160 160 140 160 L 130 110 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'northwestern').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'northwestern'))}
+              data-province="northwestern"
+            />
+            <text x="175" y="105" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">N-Western</text>
+
+            {/* Central */}
+            <path
+              d="M210 80 Q 250 50 300 60 Q 320 70 310 100 L 290 130 Q 260 140 240 120 L 230 90 Q 210 80 210 80 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'central').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'central'))}
+              data-province="central"
+            />
+            <text x="265" y="85" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Central</text>
+
+            {/* Copperbelt */}
+            <path
+              d="M230 90 Q 270 50 320 60 Q 340 80 330 110 L 310 140 Q 280 150 260 130 L 240 110 Q 220 100 210 90 L 230 90 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'copperbelt').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'copperbelt'))}
+              data-province="copperbelt"
+            />
+            <text x="275" y="95" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Copperbelt</text>
+
+            {/* Luapula */}
+            <path
+              d="M310 100 Q 350 60 390 80 Q 410 100 400 130 L 380 160 Q 350 170 330 150 L 310 130 Q 300 110 310 100 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'luapula').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'luapula'))}
+              data-province="luapula"
+            />
+            <text x="350" y="115" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Luapula</text>
+
+            {/* Northern */}
+            <path
+              d="M330 150 Q 370 110 410 120 Q 430 140 420 170 L 400 200 Q 370 210 350 190 L 340 170 Q 330 160 330 150 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'northern').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'northern'))}
+              data-province="northern"
+            />
+            <text x="370" y="155" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Northern</text>
+
+            {/* Muchinga */}
+            <path
+              d="M420 120 Q 460 80 490 100 Q 510 120 500 150 L 480 180 Q 450 190 430 170 L 420 150 Q 410 130 420 120 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'muchinga').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'muchinga'))}
+              data-province="muchinga"
+            />
+            <text x="455" y="135" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Muchinga</text>
+
+            {/* Eastern */}
+            <path
+              d="M400 170 Q 440 130 480 150 Q 500 170 490 200 L 470 230 Q 440 240 420 220 L 410 190 Q 400 180 400 170 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'eastern').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'eastern'))}
+              data-province="eastern"
+            />
+            <text x="440" y="185" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Eastern</text>
+
+            {/* Lusaka */}
+            <path
+              d="M260 120 Q 300 80 340 90 Q 360 110 350 140 L 330 170 Q 300 180 270 160 L 250 140 Q 240 130 250 120 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'lusaka').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'lusaka'))}
+              data-province="lusaka"
+            />
+            <text x="300" y="130" fontSize="9" fill="#fff" textAnchor="middle" pointerEvents="none" fontWeight="600">Lusaka</text>
+
+            {/* Southern */}
+            <path
+              d="M140 160 Q 180 200 220 210 Q 250 220 260 190 L 240 160 Q 210 150 180 150 L 160 160 Q 140 170 140 160 Z"
+              fill={ZAMBIA_PROVINCES.find(p => p.key === 'southern').color}
+              stroke="#fff" strokeWidth="2" cursor="pointer"
+              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'southern'))}
+              data-province="southern"
+            />
+            <text x="200" y="175" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Southern</text>
+
+            {/* Lake / divider line */}
+            <path d="M130 190 Q 150 210 180 200 Q 210 190 240 200 Q 270 210 300 200" stroke="#bdc3c7" strokeWidth="2" fill="none" strokeDasharray="6 4" />
+            <text x="215" y="215" fontSize="9" fill="#7f8c8d" textAnchor="middle">Lake Kariba / Kafue</text>
+          </svg>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 8 }}>
+            {ZAMBIA_PROVINCES.map(p => (
+              <span key={p.key} style={{ fontSize: 10, padding: '3px 8px', borderRadius: 10, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#666', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p) }}>{p.name}</span>
+            ))}
+          </div>
+        </div>
+
+        {selected && (
+          <div className="alert alert-info mt-3">
+            <strong>Selected:</strong> {selected.name} &nbsp;|&nbsp; Capital: {selected.capital} &nbsp;|&nbsp; Province: {selected.name}
+            <br />
+            <small>Ward / Constituency will be recorded as: {selected.name} District</small>
+          </div>
+        )}
+
+        <hr />
+
+        {/* Manual Entry Form */}
+        <div className="site-map-manual-entry card">
+          <div className="card-body">
+            <h6 className="mb-3">Add Site Details Manually</h6>
+            <p className="text-muted small mb-3">If the map does not show your area, enter the details below.</p>
+            <form className="row g-3" onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target);
+              const data = {
+                area: formData.get('area') || '',
+                province: formData.get('province') || '',
+                ward: formData.get('ward') || '',
+                zone: formData.get('zone') || '',
+                constituency: formData.get('constituency') || '',
+              };
+              if (onSelect) onSelect(data);
+            }}>
+              <div className="col-md-4">
+                <label className="form-label">Area / Place Name</label>
+                <input type="text" className="form-control" name="area" placeholder="e.g. Kabulonga" />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label">Province</label>
+                <select className="form-select" name="province">
+                  <option value="">Select province</option>
+                  {ZAMBIA_PROVINCES.map(p => <option key={p.key} value={p.name}>{p.name}</option>)}
+                </select>
+              </div>
+              <div className="col-md-4">
+                <label className="form-label">Ward</label>
+                <input type="text" className="form-control" name="ward" placeholder="e.g. Rhodes Park" />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label">Zone</label>
+                <input type="text" className="form-control" name="zone" placeholder="e.g. Zone A" />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label">Constituency</label>
+                <input type="text" className="form-control" name="constituency" placeholder="e.g. Lusaka Central" />
+              </div>
+              <div className="col-12">
+                <button type="submit" className="btn btn-primary w-100">Use These Details</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ZAMBIAN_SITE_MAP;

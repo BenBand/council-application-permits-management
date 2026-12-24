@@ -5,6 +5,7 @@ import { API } from '../api';
 import { EmptyState, Icon, LoadingState, PageHeader, StatusBadge } from '../components/ui';
 import { useSession } from '../App';
 import { canAccess } from '../lib/roleAccess';
+import ZambianSiteMap from '../components/zambian-site-map';
 
 const emptyPermit = {
   permitNumber: '',
@@ -15,6 +16,10 @@ const emptyPermit = {
   siteId: '',
   applicantId: '',
   applicationId: '',
+  area: '',
+  province: '',
+  zone: '',
+  constituency: '',
 };
 
 export default function PermitsPage() {
@@ -28,6 +33,7 @@ export default function PermitsPage() {
   const [applicants, setApplicants] = useState([]);
   const [sites, setSites] = useState([]);
   const [applications, setApplications] = useState([]);
+  const [mapSelected, setMapSelected] = useState(null);
 
   const load = async () => {
     setLoading(true);
@@ -74,6 +80,17 @@ export default function PermitsPage() {
 
   const update = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
 
+  const handleMapSelect = (data) => {
+    setMapSelected(data);
+    setForm(prev => ({
+      ...prev,
+      area: data.area || data.name || '',
+      province: data.province || data.name || '',
+      zone: data.zone || '',
+      constituency: data.constituency || '',
+    }));
+  };
+
   const toggleStatus = async (permit) => {
     const token = localStorage.getItem('token');
     const next = permit.status === 'active' ? 'expired' : 'active';
@@ -109,6 +126,10 @@ export default function PermitsPage() {
           siteId: form.siteId || null,
           applicantId: form.applicantId || null,
           applicationId: form.applicationId || null,
+          area: form.area || null,
+          province: form.province || null,
+          zone: form.zone || null,
+          constituency: form.constituency || null,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -281,6 +302,17 @@ export default function PermitsPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+            <hr className="my-3" />
+            <div className="zambian-map-section p-3 border rounded bg-light">
+              <ZambianSiteMap onSelect={handleMapSelect} />
+              {mapSelected && <div className="alert alert-success mt-2"><Icon name="map-pin" size={16} /> Map selected <strong>{mapSelected.name || mapSelected.area}</strong> — Province: <strong>{mapSelected.province}</strong>, Ward: <strong>{mapSelected.ward}</strong>, Zone: <strong>{mapSelected.zone}</strong>, Constituency: <strong>{mapSelected.constituency}</strong></div>}
+              <div className="row g-2 mt-2">
+                <div className="col-md-3"><label className="form-label small">Area / Place</label><input id="permit-area" className="form-control form-control-sm" value={form.area} onChange={update('area')} /></div>
+                <div className="col-md-3"><label className="form-label small">Province</label><input id="permit-province" className="form-control form-control-sm" value={form.province} onChange={update('province')} /></div>
+                <div className="col-md-3"><label className="form-label small">Zone</label><input id="permit-zone" className="form-control form-control-sm" value={form.zone} onChange={update('zone')} /></div>
+                <div className="col-md-3"><label className="form-label small">Constituency</label><input id="permit-constituency" className="form-control form-control-sm" value={form.constituency} onChange={update('constituency')} /></div>
               </div>
             </div>
           </Modal.Body>

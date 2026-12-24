@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { Routes, Route, Navigate, Link, useNavigate, useParams } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { Icon } from './components/ui';
+import ZambianSiteMap from './components/zambian-site-map';
 import {
   EmptyState, LoadingState, ErrorState, OfflineBanner, ProgressBar,
   NoSearchResults, PermissionDenied, SessionExpired, FormField, FormErrorBanner, SuccessState,
@@ -557,10 +558,11 @@ const ApplicationsList = ({ user }) => {
 // Application Form
 // ============================================================================
 const ApplicationForm = ({ user }) => {
-  const [form, setForm] = useState({ permitType: '', category: '', plotNumber: '', ward: '', township: '', description: '', size: '', purpose: '', siteId: '' });
+  const [form, setForm] = useState({ permitType: '', category: '', plotNumber: '', ward: '', township: '', description: '', size: '', purpose: '', siteId: '', area: '', province: '', zone: '', constituency: '' });
   const [files, setFiles] = useState([]);
   const [error, setError] = useState('');
   const [sites, setSites] = useState([]);
+  const [mapSelected, setMapSelected] = useState(null);
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -576,7 +578,7 @@ const ApplicationForm = ({ user }) => {
       const token = localStorage.getItem('token');
       const res = await fetch(`${API}/applications`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ permitType: form.permitType, category: form.category, plotNumber: form.plotNumber, ward: form.ward, township: form.township, description: form.description, size: form.size, purpose: form.purpose, siteId: form.siteId || null }),
+        body: JSON.stringify({ permitType: form.permitType, category: form.category, plotNumber: form.plotNumber, ward: form.ward, township: form.township, description: form.description, size: form.size, purpose: form.purpose, siteId: form.siteId || null, area: form.area, province: form.province, zone: form.zone, constituency: form.constituency }),
       });
       if (res.ok) {
         const created = await res.json();
@@ -587,6 +589,19 @@ const ApplicationForm = ({ user }) => {
         navigate('/applications');
       } else { setError('Failed to submit'); }
     } catch { setError('Failed to submit'); }
+  };
+
+  const handleMapSelect = (data) => {
+    setMapSelected(data);
+    setForm(prev => ({
+      ...prev,
+      area: data.area || data.name || '',
+      province: data.province || data.name || '',
+      ward: data.ward || '',
+      zone: data.zone || '',
+      constituency: data.constituency || '',
+      township: prev.township || data.capital || '',
+    }));
   };
 
   return (
@@ -622,6 +637,9 @@ const ApplicationForm = ({ user }) => {
         </div>
       </div>
 
+      <ZambianSiteMap onSelect={handleMapSelect} />
+      {mapSelected && <div className="alert alert-success mt-3"><Icon name="map-pin" size={16} /> Map selected <strong>{mapSelected.name || mapSelected.area}</strong> — Province: <strong>{mapSelected.province}</strong>, Ward: <strong>{mapSelected.ward}</strong>, Zone: <strong>{mapSelected.zone}</strong>, Constituency: <strong>{mapSelected.constituency}</strong></div>}
+
       <form onSubmit={handleSubmit} className="row g-3 mb-4">
         <FormField label="Permit Type" id="app-type" as="select" value={form.permitType} onChange={(e) => setForm({ ...form, permitType: e.target.value })} required>
           <option value="">Select type</option><option value="Building Permit">Building Permit</option><option value="Trading Licence">Trading Licence</option><option value="Land Allocation">Land Allocation</option>
@@ -630,12 +648,16 @@ const ApplicationForm = ({ user }) => {
         <div className="col-md-6"><label className="form-label">Plot Number</label><input className="form-control" value={form.plotNumber} onChange={e => setForm({ ...form, plotNumber: e.target.value })} /></div>
         <div className="col-md-6"><label className="form-label">Ward</label><input className="form-control" value={form.ward} onChange={e => setForm({ ...form, ward: e.target.value })} /></div>
         <div className="col-md-6"><label className="form-label">Township</label><input className="form-control" value={form.township} onChange={e => setForm({ ...form, township: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Area / Place</label><input className="form-control" value={form.area} onChange={e => setForm({ ...form, area: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Province</label><input className="form-control" value={form.province} onChange={e => setForm({ ...form, province: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Zone</label><input className="form-control" value={form.zone} onChange={e => setForm({ ...form, zone: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Constituency</label><input className="form-control" value={form.constituency} onChange={e => setForm({ ...form, constituency: e.target.value })} /></div>
         <FormField label="Description" id="app-description" as="textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required rows={3} />
         <div className="col-md-6"><label className="form-label">Size</label><input className="form-control" value={form.size} onChange={e => setForm({ ...form, size: e.target.value })} /></div>
         <div className="col-md-6"><label className="form-label">Purpose</label><input className="form-control" value={form.purpose} onChange={e => setForm({ ...form, purpose: e.target.value })} /></div>
          <div className="col-md-6"><label className="form-label">Site</label><select className="form-select" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })}>
-           <option value="">No site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-         </select></div>
+          <option value="">No site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select></div>
          <div className="col-12"><label className="form-label">Supporting Documents</label><input type="file" className="form-control" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onChange={(e) => setFiles(Array.from(e.target.files || []))} /></div>
          <div className="col-12"><button className="btn btn-primary w-100" type="submit">{user.role === 'clerk' ? 'Register Application' : 'Submit Application'}</button></div>
       </form>
@@ -1365,8 +1387,9 @@ const SitesList = ({ user }) => {
 };
 
 const SiteForm = ({ user }) => {
-  const [form, setForm] = useState({ name: '', type: 'land_parcel', locationGPS: '', boundaryGeojson: '', description: '', ward: '', township: '', plotNumber: '' });
+  const [form, setForm] = useState({ name: '', type: 'land_parcel', locationGPS: '', boundaryGeojson: '', description: '', ward: '', township: '', plotNumber: '', area: '', province: '', zone: '', constituency: '' });
   const [error, setError] = useState('');
+  const [mapSelected, setMapSelected] = useState(null);
   const navigate = useNavigate();
   const handleSubmit = async (e) => {
     e.preventDefault(); setError('');
@@ -1377,17 +1400,33 @@ const SiteForm = ({ user }) => {
       if (res.ok) { navigate('/sites'); } else { setError('Failed'); }
     } catch { setError('Failed'); }
   };
+  const handleMapSelect = (data) => {
+    setMapSelected(data);
+    setForm(prev => ({
+      ...prev,
+      area: data.area || data.name || '',
+      province: data.province || data.name || '',
+      ward: data.ward || '',
+      zone: data.zone || '',
+      constituency: data.constituency || '',
+      township: data.township || data.capital || '',
+    }));
+  };
   return (
     <div className="py-4"><h2>Register Site</h2>{error && <div className="alert alert-danger">{error}</div>}
+      <ZambianSiteMap onSelect={handleMapSelect} />
+      {mapSelected && <div className="alert alert-success mt-3"><Icon name="map-pin" size={16} /> Map selected <strong>{mapSelected.name || mapSelected.area}</strong> — Province: <strong>{mapSelected.province}</strong>, Ward: <strong>{mapSelected.ward}</strong>, Zone: <strong>{mapSelected.zone}</strong>, Constituency: <strong>{mapSelected.constituency}</strong></div>}
       <form onSubmit={handleSubmit} className="row g-3 mb-4">
         <FormField label="Name" id="site-name" type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         <div className="col-md-6"><label className="form-label">Type</label><select className="form-select" value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>
           <option value="land_parcel">Land Parcel</option><option value="billboard">Billboard</option><option value="kiosk">Kiosk</option><option value="market_stall">Market Stall</option><option value="business_premises">Business Premises</option>
         </select></div>
         <div className="col-12"><label className="form-label">Plot Number</label><input className="form-control" value={form.plotNumber} onChange={e => setForm({ ...form, plotNumber: e.target.value })} /></div>
-        <div className="col-12"><label className="form-label">Description</label><textarea className="form-control" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></div>
         <div className="col-md-6"><label className="form-label">Ward</label><input className="form-control" value={form.ward} onChange={e => setForm({ ...form, ward: e.target.value })} /></div>
         <div className="col-md-6"><label className="form-label">Township</label><input className="form-control" value={form.township} onChange={e => setForm({ ...form, township: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Area / Place</label><input className="form-control" value={form.area} onChange={e => setForm({ ...form, area: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Zone</label><input className="form-control" value={form.zone} onChange={e => setForm({ ...form, zone: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Constituency</label><input className="form-control" value={form.constituency} onChange={e => setForm({ ...form, constituency: e.target.value })} /></div>
         <div className="col-12"><button className="btn btn-primary w-100">Register Site</button></div>
       </form>
     </div>
@@ -1410,8 +1449,9 @@ const InspectionsList = ({ user }) => {
 };
 
 const InspectionForm = ({ user }) => {
-  const [form, setForm] = useState({ siteId: '', inspectionDate: '', gpsCoordinates: '', photographs: [], boundarySketch: '', findings: '', recommendation: '', conditions: '', validityPeriod: '' });
+  const [form, setForm] = useState({ siteId: '', inspectionDate: '', gpsCoordinates: '', photographs: [], boundarySketch: '', findings: '', recommendation: '', conditions: '', validityPeriod: '', area: '', province: '', zone: '', constituency: '' });
   const [error, setError] = useState('');
+  const [mapSelected, setMapSelected] = useState(null);
   const navigate = useNavigate();
   const handleSubmit = async (e) => {
     e.preventDefault(); setError('');
@@ -1423,12 +1463,29 @@ const InspectionForm = ({ user }) => {
       if (res.ok) { navigate('/inspections'); } else { setError('Failed'); }
     } catch { setError('Failed'); }
   };
+  const handleMapSelect = (data) => {
+    setMapSelected(data);
+    setForm(prev => ({
+      ...prev,
+      area: data.area || data.name || '',
+      province: data.province || data.name || '',
+      ward: data.ward || '',
+      zone: data.zone || '',
+      constituency: data.constituency || '',
+    }));
+  };
   return (
     <div className="py-4"><h2>New Inspection</h2>{error && <div className="alert alert-danger">{error}</div>}
+      <ZambianSiteMap onSelect={handleMapSelect} />
+      {mapSelected && <div className="alert alert-success mt-3"><Icon name="map-pin" size={16} /> Map selected <strong>{mapSelected.name || mapSelected.area}</strong> — Province: <strong>{mapSelected.province}</strong>, Ward: <strong>{mapSelected.ward}</strong>, Zone: <strong>{mapSelected.zone}</strong>, Constituency: <strong>{mapSelected.constituency}</strong></div>}
       <form onSubmit={handleSubmit} className="row g-3 mb-4">
         <div className="col-md-6"><label className="form-label">Site ID</label><input className="form-control" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })} required /></div>
         <div className="col-md-6"><label className="form-label">Inspection Date</label><input type="date" className="form-control" value={form.inspectionDate} onChange={e => setForm({ ...form, inspectionDate: e.target.value })} required /></div>
         <div className="col-12"><label className="form-label">GPS Coordinates</label><input className="form-control" value={form.gpsCoordinates} onChange={e => setForm({ ...form, gpsCoordinates: e.target.value })} placeholder="lat,lng" /></div>
+        <div className="col-md-6"><label className="form-label">Area / Place</label><input className="form-control" value={form.area} onChange={e => setForm({ ...form, area: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Province</label><input className="form-control" value={form.province} onChange={e => setForm({ ...form, province: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Zone</label><input className="form-control" value={form.zone} onChange={e => setForm({ ...form, zone: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Constituency</label><input className="form-control" value={form.constituency} onChange={e => setForm({ ...form, constituency: e.target.value })} /></div>
         <div className="col-12"><label className="form-label">Findings</label><textarea className="form-control" value={form.findings} onChange={e => setForm({ ...form, findings: e.target.value })} /></div>
         <div className="col-12"><label className="form-label">Recommendation</label><input className="form-control" value={form.recommendation} onChange={e => setForm({ ...form, recommendation: e.target.value })} /></div>
         <div className="col-12"><label className="form-label">Conditions</label><textarea className="form-control" value={form.conditions} onChange={e => setForm({ ...form, conditions: e.target.value })} /></div>
