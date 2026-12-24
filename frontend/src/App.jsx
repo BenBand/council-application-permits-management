@@ -671,6 +671,13 @@ const ApplicationForm = ({ user }) => {
     setMapSelected(data);
     const province = data.province || data.name || '';
     const loc = ZAMBIA_LOCATIONS[province] || {};
+    const defaults = {
+      ward: loc.wards?.[0] || '',
+      constituency: loc.constituencies?.[0] || '',
+      township: loc.townships?.[0] || data.capital || '',
+      area: loc.areas?.[0] || data.name || '',
+      zone: 'Zone A',
+    };
     const resolve = (key, value) => {
       if (!value) return { [key]: '', [key + 'Other']: '' };
       const opts = key === 'ward' ? loc.wards || [] : key === 'constituency' ? loc.constituencies || [] : key === 'township' ? loc.townships || [] : key === 'area' ? loc.areas || [] : ['Zone A', 'Zone B', 'Zone C', 'Zone D', 'Zone E'];
@@ -680,11 +687,11 @@ const ApplicationForm = ({ user }) => {
       ...prev,
       province,
       provinceOther: '',
-      ...resolve('township', data.capital || ''),
-      ...resolve('area', data.area || ''),
-      ...resolve('ward', data.ward || ''),
-      ...resolve('zone', data.zone || ''),
-      ...resolve('constituency', data.constituency || ''),
+      ...resolve('township', defaults.township),
+      ...resolve('area', defaults.area),
+      ...resolve('ward', defaults.ward),
+      ...resolve('zone', defaults.zone),
+      ...resolve('constituency', defaults.constituency),
     }));
   };
 

@@ -226,9 +226,9 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
             <text x="215" y="215" fontSize="11" fill="#7f8c8d" textAnchor="middle">Lake Kariba / Kafue</text>
           </svg>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12 }}>
+          <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12 }}>
             {ZAMBIA_PROVINCES.map(p => (
-              <span key={p.key} style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#444', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p), lineHeight: 1.2 }}>{p.name}</span>
+              <span key={p.key} style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#444', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p), lineHeight: 1.2, whiteSpace: 'nowrap' }}>{p.name}</span>
             ))}
           </div>
         </div>
