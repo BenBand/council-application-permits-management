@@ -1,4 +1,14 @@
 import React, { useState } from 'react';
+import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+});
 
 export const ZAMBIA_PROVINCES = [{ key: 'lusaka', name: 'Lusaka', capital: 'Lusaka', color: '#3498db' }];
 
@@ -35,35 +45,37 @@ const OtherField = ({ id, label, value, other, options, placeholder = 'Select…
   );
 };
 
-const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
-  const [selected, setSelected] = useState(ZAMBIA_PROVINCES[0]);
+const ClickHandler = ({ onPick }) => {
+  useMapEvents({ click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }) });
+  return null;
+};
 
-  const handleProvinceClick = (province) => {
-    setSelected(province);
-    if (onSelect) onSelect(province);
+const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
+  const [marker, setMarker] = useState(null);
+
+  const handlePick = (pos) => {
+    setMarker(pos);
+    if (onSelect) onSelect({ name: 'Lusaka', province: 'Lusaka', capital: 'Lusaka', lat: pos.lat, lng: pos.lng });
   };
 
   return (
     <div className="zambian-site-map-card card">
       <div className="card-body">
         <h6 className="mb-3">Lusaka Site Map</h6>
-        <p className="text-muted small mb-3">Tap Lusaka on the map to auto-fill its details.</p>
-        <div style={{ position: 'relative', width: '100%', height: 320, maxWidth: 560, margin: '0 auto 18px', borderRadius: 16, overflow: 'hidden', background: 'linear-gradient(135deg,#eef2f7,#dbeafe)', boxShadow: '0 8px 24px rgba(0,0,0,.08)' }}>
-          <svg width="100%" height="100%" viewBox="0 0 560 320" preserveAspectRatio="xMidYMid meet" style={{ cursor: 'default' }}>
-            <path
-              d="M260 120 Q 300 80 340 90 Q 360 110 350 140 L 330 170 Q 300 180 270 160 L 250 140 Q 240 130 250 120 Z"
-              fill="#3498db" stroke="#fff" strokeWidth="2" cursor="pointer"
-              onClick={() => handleProvinceClick(ZAMBIA_PROVINCES[0])}
-            />
-            <text x="300" y="130" fontSize="14" fill="#fff" textAnchor="middle" pointerEvents="none" fontWeight="600">Lusaka</text>
-          </svg>
+        <p className="text-muted small mb-3">Click on the map to auto-fill location details for Lusaka.</p>
+        <div style={{ width: '100%', height: 360, borderRadius: 16, overflow: 'hidden', marginBottom: 18, boxShadow: '0 8px 24px rgba(0,0,0,.08)' }}>
+          <MapContainer center={[-15.3875, 28.3228]} zoom={12} style={{ width: '100%', height: '100%' }}>
+            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; OpenStreetMap contributors' />
+            <ClickHandler onPick={handlePick} />
+            {marker && <Marker position={[marker.lat, marker.lng]} />}
+          </MapContainer>
         </div>
         <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12, marginBottom: 20 }}>
-          <span style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: '#3498db', color: '#fff', fontWeight: 600, border: '1px solid #3498db', cursor: 'pointer', onClick: () => handleProvinceClick(ZAMBIA_PROVINCES[0]), lineHeight: 1.2, whiteSpace: 'nowrap', boxShadow: '0 2px 6px rgba(0,0,0,.2)' }}>Lusaka</span>
+          <span style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: '#3498db', color: '#fff', fontWeight: 600, border: '1px solid #3498db', whiteSpace: 'nowrap' }}>Lusaka</span>
         </div>
-        {selected && (
+        {marker && (
           <div className="alert alert-info mt-3">
-            <strong>Selected:</strong> {selected.name} &nbsp;|&nbsp; Capital: {selected.capital}
+            <strong>Selected:</strong> Lusaka &nbsp;|&nbsp; Lat: {marker.lat.toFixed(5)}, Lng: {marker.lng.toFixed(5)}
           </div>
         )}
 
