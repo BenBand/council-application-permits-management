@@ -4,36 +4,95 @@ import { Dropdown } from 'react-bootstrap';
 import { Avatar, Icon } from './ui';
 import { canAccess, ROLE_LABELS } from '../lib/roleAccess';
 
-const navGroups = [
-  {
-    label: 'Overview',
-    items: [{ to: '/', label: 'Dashboard', icon: 'dashboard', end: true }],
-  },
-  {
-    label: 'Operations',
-    items: [
-      { to: '/applications', label: 'Applications', icon: 'applications' },
-      { to: '/permits', label: 'Permits', icon: 'permits' },
-      { to: '/sites', label: 'Sites', icon: 'sites' },
-      { to: '/inspections', label: 'Inspections', icon: 'inspections' },
-      { to: '/stages', label: 'Stages', icon: 'stages' },
-      { to: '/case-notes', label: 'Case Notes', icon: 'notes' },
-    ],
-  },
-  {
-    label: 'Council',
-    items: [
-      { to: '/committees', label: 'Committees', icon: 'committees' },
-      { to: '/fee-schedules', label: 'Fee Schedules', icon: 'fees' },
-      { to: '/applicants', label: 'Applicants', icon: 'applicants' },
-      { to: '/documents', label: 'Documents', icon: 'documents' },
-    ],
-  },
-  {
-    label: 'Finance',
-    items: [{ to: '/payments', label: 'Payments', icon: 'payments' }],
-  },
-];
+const NAV_BY_ROLE = {
+  applicant: [
+    {
+      label: 'Overview',
+      items: [{ to: '/', label: 'Dashboard', icon: 'dashboard', end: true }],
+    },
+    {
+      label: 'My Applications',
+      items: [
+        { to: '/applications', label: 'Applications', icon: 'applications' },
+        { to: '/permits', label: 'Permits', icon: 'permits' },
+        { to: '/documents', label: 'My Documents', icon: 'documents' },
+        { to: '/payments', label: 'Payments', icon: 'payments' },
+      ],
+    },
+    {
+      label: 'Search',
+      items: [{ to: '/search', label: 'Search', icon: 'search' }],
+    },
+  ],
+  clerk: [
+    {
+      label: 'Overview',
+      items: [{ to: '/clerk/inbox', label: 'Inbox', icon: 'dashboard', end: true }],
+    },
+    {
+      label: 'Operations',
+      items: [
+        { to: '/applications', label: 'Applications', icon: 'applications' },
+        { to: '/permits', label: 'Permits', icon: 'permits' },
+        { to: '/inspections', label: 'Inspections', icon: 'inspections' },
+        { to: '/documents', label: 'Documents', icon: 'documents' },
+        { to: '/applicants', label: 'Applicants', icon: 'applicants' },
+        { to: '/payments', label: 'Payments (view only)', icon: 'payments' },
+      ],
+    },
+    {
+      label: 'Search',
+      items: [{ to: '/search', label: 'Search', icon: 'search' }],
+    },
+  ],
+  planner: [
+    {
+      label: 'Overview',
+      items: [{ to: '/dashboard', label: 'Dashboard', icon: 'dashboard', end: true }],
+    },
+    {
+      label: 'Operations',
+      items: [
+        { to: '/applications', label: 'Applications', icon: 'applications' },
+        { to: '/permits', label: 'Permits', icon: 'permits' },
+        { to: '/inspections', label: 'Inspections', icon: 'inspections' },
+        { to: '/documents', label: 'Documents', icon: 'documents' },
+      ],
+    },
+    {
+      label: 'Search',
+      items: [{ to: '/search', label: 'Search', icon: 'search' }],
+    },
+  ],
+  director: [
+    {
+      label: 'Overview',
+      items: [{ to: '/director/dashboard', label: 'Dashboard', icon: 'dashboard', end: true }],
+    },
+    {
+      label: 'Operations',
+      items: [
+        { to: '/applications', label: 'Applications', icon: 'applications' },
+        { to: '/permits', label: 'Permits', icon: 'permits' },
+        { to: '/inspections', label: 'Inspections', icon: 'inspections' },
+        { to: '/stages', label: 'Stages', icon: 'stages' },
+        { to: '/case-notes', label: 'Case Notes', icon: 'notes' },
+        { to: '/committees', label: 'Committees', icon: 'committees' },
+        { to: '/documents', label: 'Documents', icon: 'documents' },
+        { to: '/applicants', label: 'Applicants', icon: 'applicants' },
+        { to: '/fee-schedules', label: 'Fee Schedules', icon: 'fees' },
+        { to: '/payments', label: 'Payments', icon: 'payments' },
+        { to: '/audit-logs', label: 'Audit Logs', icon: 'audit' },
+      ],
+    },
+    {
+      label: 'Search',
+      items: [{ to: '/search', label: 'Search', icon: 'search' }],
+    },
+  ],
+};
+
+const getNav = (role) => NAV_BY_ROLE[role] || NAV_BY_ROLE.applicant;
 
 const formatRole = (role) =>
   role
@@ -54,7 +113,7 @@ function Sidebar({ user, onLogout, open, onClose }) {
       </div>
 
       <div className="sidebar-nav">
-        {navGroups
+        {getNav(user.role)
           .map((group) => {
             const items = group.items.filter((item) => canAccess(user.role, item.to));
             if (items.length === 0) return null;

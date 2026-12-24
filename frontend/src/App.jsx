@@ -1690,7 +1690,13 @@ const DocumentsList = ({ user }) => {
       ]);
       const docs = await dRes.json();
       const apps = await aRes.json();
-      setDocuments(Array.isArray(docs) ? docs : []);
+      let allDocs = Array.isArray(docs) ? docs : [];
+      // Applicant sees only their own documents (for re-upload)
+      if (user.role === 'applicant') {
+        const appIds = (Array.isArray(apps) ? apps : []).filter(a => a.createdBy === user.id).map(a => a.id);
+        allDocs = allDocs.filter(d => appIds.includes(d.relatedId));
+      }
+      setDocuments(allDocs);
       setApplications(Array.isArray(apps) ? apps : []);
       setLoading(false);
     };
@@ -1717,15 +1723,17 @@ const DocumentsList = ({ user }) => {
 
   if (loading) return <LoadingState text="Loading documents…" />;
 
+  const isStaff = ['clerk', 'planner', 'director'].includes(user.role);
+
   return (
     <div className="page-content">
-      <div className="page-header"><div><h2>Documents</h2><p>{documents.length} documents on record.</p></div>
-      {user.role === 'clerk' || user.role === 'planner' && (
+      <div className="page-header"><div><h2>{user.role === 'applicant' ? 'My Documents' : 'Documents'}</h2><p>{user.role === 'applicant' ? 'Your uploaded documents — re-upload any that need correction.' : documents.length + ' documents on record.'}</p></div>
+      {isStaff && (
         <button className="btn btn-primary" onClick={() => { setFormError(''); setOpenForm(true); }}><Icon name="plus" size={18} /> Add Document</button>
       )}
       </div>
 
-      {user.role === 'clerk' || user.role === 'planner' && (
+      {isStaff && (
         <div className="card mb-4">
           <div className="card-body">
             <h5>Attach Document to Application</h5>
@@ -1755,10 +1763,23 @@ const DocumentsList = ({ user }) => {
       <div className="card">
         <div className="card-body p-0">
           <table className="table table-sm mb-0">
-            <thead><tr><th>Name</th><th>Type</th><th>Related</th><th>Uploaded</th></tr></thead>
+            <thead><tr><th>Name</th><th>Type</th><th>Related</th><th>Uploaded</th>{user.role === 'applicant' && <th>Action</th>}</tr></thead>
             <tbody>
-              {documents.length === 0 && <tr><td colSpan="4" className="table-empty">No documents yet.</td></tr>}
-              {documents.map((d, ix) => <tr key={d.id}><td>{d.name}</td><td>{d.type}</td><td>{d.relatedTo}:${d.relatedId}</td><td>{new Date(d.uploadedAt).toLocaleDateString()}</td></tr>)}
+              {documents.length === 0 && <tr><td colSpan={user.role === 'applicant' ? 5 : 4} className="table-empty">No documents yet.</td></tr>}
+              {documents.map((d, ix) => {
+                const app = applications.find(a => String(a.id) === String(d.relatedId));
+                return (
+                  <tr key={d.id}>
+                    <td>{d.name}</td>
+                    <td>{d.type}</td>
+                    <td>{app ? `${app.referenceNumber} — ${app.applicant?.fullName || 'Applicant'}` : d.relatedTo + ':' + d.relatedId}</td>
+                    <td>{new Date(d.uploadedAt).toLocaleDateString()}</td>
+                    {user.role === 'applicant' && (
+                      <td><button className="btn btn-sm btn-outline-social" onClick={() => { /* re-upload flow */ }}>Re-upload</button></td>
+                    )}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

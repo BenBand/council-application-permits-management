@@ -17,22 +17,29 @@ export const ROUTE_ROLES = {
   '/director/decision/:id': ['director'],
   '/director/dashboard': ['director'],
   '/director/reassign/:id': ['director'],
-  '/sites': ['applicant', 'clerk', 'planner', 'director'],
-  '/sites/new': ['applicant', 'clerk', 'planner', 'director'],
-  '/inspections': ['applicant', 'clerk', 'planner', 'director'],
-  '/inspections/new': ['applicant', 'clerk', 'planner', 'director'],
-  '/stages': ['applicant', 'clerk', 'planner', 'director'],
-  '/stages/new': ['applicant', 'clerk', 'planner', 'director'],
-  '/case-notes': ['applicant', 'clerk', 'planner', 'director'],
-  '/committees': ['applicant', 'clerk', 'planner', 'director'],
-  '/fee-schedules': ['applicant', 'clerk', 'planner', 'director'],
-  '/fee-schedules/new': ['applicant', 'clerk', 'planner', 'director'],
-  '/documents': ['applicant', 'clerk', 'planner', 'director'],
-  '/documents/new': ['applicant', 'clerk', 'planner', 'director'],
+  // Sites removed from nav — embedded within application/inspection/permit pages only
+  '/sites': [],
+  '/sites/new': [],
+  '/inspections': ['clerk', 'planner', 'director'],
+  '/inspections/new': ['clerk', 'planner', 'director'],
+  // Stages — internal workflow, not for applicant
+  '/stages': ['clerk', 'planner', 'director'],
+  '/stages/new': ['clerk', 'planner', 'director'],
+  // Case notes — internal, not for applicant
+  '/case-notes': ['clerk', 'planner', 'director'],
+  // Committees — internal, not for applicant
+  '/committees': ['clerk', 'director'],
+  // Fee schedules — admin/finance, not for applicant
+  '/fee-schedules': ['director'],
+  '/fee-schedules/new': ['director'],
+  // Documents — applicant sees own only (for re-upload); others see all
+  '/documents': null,
+  '/documents/new': null,
   '/permits': null,
   '/payments': ['applicant', 'clerk', 'director'],
   '/search': null,
   '/audit-logs': ['director'],
+  '/applicants': ['clerk', 'planner', 'director'],
 };
 
 export const canAccess = (role, path) => {
