@@ -743,62 +743,6 @@ const ApplicationForm = ({ user }) => {
             placeholder="Select category" />
         </div>
         <div className="col-md-6"><label className="form-label">Plot Number</label><input className="form-control" value={form.plotNumber} onChange={e => setForm({ ...form, plotNumber: e.target.value })} /></div>
-        <div className="col-md-6">
-          <OtherSelect id="app-ward" label="Ward" value={form.ward} other={form.wardOther}
-            onChange={(v) => setForm({ ...form, ward: v, wardOther: v === '__other__' ? '' : form.wardOther })}
-            onOtherChange={(v) => setForm({ ...form, wardOther: v })}
-            options={locOptions('ward')} placeholder="Select ward" />
-        </div>
-        <div className="col-md-6">
-          <OtherSelect id="app-township" label="Township" value={form.township} other={form.townshipOther}
-            onChange={(v) => setForm({ ...form, township: v, townshipOther: v === '__other__' ? '' : form.townshipOther })}
-            onOtherChange={(v) => setForm({ ...form, townshipOther: v })}
-            options={locOptions('township')} placeholder="Select township" />
-        </div>
-        <div className="col-md-6">
-          <OtherSelect id="app-area" label="Area / Place" value={form.area} other={form.areaOther}
-            onChange={(v) => setForm({ ...form, area: v, areaOther: v === '__other__' ? '' : form.areaOther })}
-            onOtherChange={(v) => setForm({ ...form, areaOther: v })}
-            options={locOptions('area')} placeholder="Select area" />
-        </div>
-        <div className="col-md-6">
-          <OtherSelect id="app-province" label="Province" value={form.province} other={form.provinceOther}
-            onChange={(v) => setForm(prev => ({
-              ...prev,
-              province: v,
-              provinceOther: v === '__other__' ? '' : prev.provinceOther,
-              ward: '', wardOther: '', township: '', townshipOther: '', area: '', areaOther: '', zone: '', zoneOther: '', constituency: '', constituencyOther: '',
-            }))}
-            onOtherChange={(v) => setForm({ ...form, provinceOther: v })}
-            options={ZAMBIA_PROVINCES.map(p => p.name)} placeholder="Select province" />
-        </div>
-        <div className="col-md-6">
-          <OtherSelect id="app-zone" label="Zone" value={form.zone} other={form.zoneOther}
-            onChange={(v) => setForm({ ...form, zone: v, zoneOther: v === '__other__' ? '' : form.zoneOther })}
-            onOtherChange={(v) => setForm({ ...form, zoneOther: v })}
-            options={locOptions('zone')} placeholder="Select zone" />
-        </div>
-        <div className="col-md-6">
-          <OtherSelect id="app-constituency" label="Constituency" value={form.constituency} other={form.constituencyOther}
-            onChange={(v) => setForm({ ...form, constituency: v, constituencyOther: v === '__other__' ? '' : form.constituencyOther })}
-            onOtherChange={(v) => setForm({ ...form, constituencyOther: v })}
-            options={locOptions('constituency')} placeholder="Select constituency" />
-        </div>
-        <FormField label="Description" id="app-description" as="textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required rows={3} />
-        <div className="col-md-6">
-          <OtherSelect id="app-size" label="Size" value={form.size} other={form.sizeOther}
-            onChange={(v) => setForm({ ...form, size: v, sizeOther: v === '__other__' ? '' : form.sizeOther })}
-            onOtherChange={(v) => setForm({ ...form, sizeOther: v })}
-            options={['Under 500 sqm', '500–1,000 sqm', '1,000–5,000 sqm', '5,000–20,000 sqm', 'Over 20,000 sqm']}
-            placeholder="Select size" />
-        </div>
-        <div className="col-md-6">
-          <OtherSelect id="app-purpose" label="Purpose" value={form.purpose} other={form.purposeOther}
-            onChange={(v) => setForm({ ...form, purpose: v, purposeOther: v === '__other__' ? '' : form.purposeOther })}
-            onOtherChange={(v) => setForm({ ...form, purposeOther: v })}
-            options={['Residential', 'Commercial', 'Industrial', 'Agricultural', 'Public/Government', 'Mixed Use']}
-            placeholder="Select purpose" />
-        </div>
         <div className="col-md-6"><label className="form-label">Site</label><select className="form-select" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })}>
           <option value="">No site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select></div>
