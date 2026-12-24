@@ -33,12 +33,8 @@ const NAV_BY_ROLE = {
         { to: '/inspections', label: 'Inspections', icon: 'inspections' },
         { to: '/documents', label: 'Documents', icon: 'documents' },
         { to: '/applicants', label: 'Applicants', icon: 'applicants' },
-        { to: '/payments', label: 'Payments (view only)', icon: 'payments' },
+        { to: '/payments', label: 'Payments', icon: 'payments' },
       ],
-    },
-    {
-      label: 'Search',
-      items: [{ to: '/search', label: 'Search', icon: 'search' }],
     },
   ],
   planner: [
@@ -54,10 +50,6 @@ const NAV_BY_ROLE = {
         { to: '/inspections', label: 'Inspections', icon: 'inspections' },
         { to: '/documents', label: 'Documents', icon: 'documents' },
       ],
-    },
-    {
-      label: 'Search',
-      items: [{ to: '/search', label: 'Search', icon: 'search' }],
     },
   ],
   director: [

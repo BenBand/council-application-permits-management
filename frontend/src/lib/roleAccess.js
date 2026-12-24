@@ -7,7 +7,7 @@ export const ROUTE_ROLES = {
   '/': null,
   '/dashboard': null,
   '/applications': null,
-  '/applications/new': ['applicant', 'clerk', 'planner', 'director'],
+  '/applications/new': ['applicant', 'clerk', 'director'],
   '/applications/:id': null,
   '/clerk/inbox': ['clerk', 'director'],
   '/clerk/checklist/:id': ['clerk', 'director'],

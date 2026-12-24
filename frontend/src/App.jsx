@@ -545,7 +545,8 @@ const ApplicationsList = ({ user }) => {
       const token = localStorage.getItem('token');
       const res = await fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json();
-      setApplications(Array.isArray(data) ? data : []);
+      const filtered = user.role === 'planner' ? data.filter(a => a.plannerId === user.id) : data;
+      setApplications(Array.isArray(filtered) ? filtered : []);
     } catch { setApplications([]); } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, []);
@@ -1541,13 +1542,12 @@ const InspectionsList = ({ user }) => {
 };
 
 const InspectionForm = ({ user }) => {
-  const [form, setForm] = useState({ siteId: '', inspectionDate: '', gpsCoordinates: '', photographs: [], boundarySketch: '', findings: '', recommendation: '', conditions: '', validityPeriod: '', area: '', province: '', zone: '', constituency: '' });
+  const [form, setForm] = useState({ inspectionDate: '', photographs: [], boundarySketch: '', findings: '', recommendation: '', conditions: '', validityPeriod: '' });
   const [error, setError] = useState('');
   const [mapSelected, setMapSelected] = useState(null);
   const navigate = useNavigate();
   const handleSubmit = async (e) => {
     e.preventDefault(); setError('');
-    if (!form.siteId) { setError('Site ID required'); return; }
     if (!form.inspectionDate) { setError('Date required'); return; }
     try {
       const token = localStorage.getItem('token');
@@ -1557,27 +1557,12 @@ const InspectionForm = ({ user }) => {
   };
   const handleMapSelect = (data) => {
     setMapSelected(data);
-    setForm(prev => ({
-      ...prev,
-      area: data.area || data.name || '',
-      province: data.province || data.name || '',
-      ward: data.ward || '',
-      zone: data.zone || '',
-      constituency: data.constituency || '',
-    }));
   };
   return (
     <div className="py-4"><h2>New Inspection</h2>{error && <div className="alert alert-danger">{error}</div>}
       <ZambianSiteMap onSelect={handleMapSelect} />
-      {mapSelected && <div className="alert alert-success mt-3"><Icon name="map-pin" size={16} /> Map selected <strong>{mapSelected.name || mapSelected.area}</strong> — Province: <strong>{mapSelected.province}</strong>, Ward: <strong>{mapSelected.ward}</strong>, Zone: <strong>{mapSelected.zone}</strong>, Constituency: <strong>{mapSelected.constituency}</strong></div>}
       <form onSubmit={handleSubmit} className="row g-3 mb-4">
-        <div className="col-md-6"><label className="form-label">Site ID</label><input className="form-control" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })} required /></div>
         <div className="col-md-6"><label className="form-label">Inspection Date</label><input type="date" className="form-control" value={form.inspectionDate} onChange={e => setForm({ ...form, inspectionDate: e.target.value })} required /></div>
-        <div className="col-12"><label className="form-label">GPS Coordinates</label><input className="form-control" value={form.gpsCoordinates} onChange={e => setForm({ ...form, gpsCoordinates: e.target.value })} placeholder="lat,lng" /></div>
-        <div className="col-md-6"><label className="form-label">Area / Place</label><input className="form-control" value={form.area} onChange={e => setForm({ ...form, area: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Province</label><input className="form-control" value={form.province} onChange={e => setForm({ ...form, province: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Zone</label><input className="form-control" value={form.zone} onChange={e => setForm({ ...form, zone: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Constituency</label><input className="form-control" value={form.constituency} onChange={e => setForm({ ...form, constituency: e.target.value })} /></div>
         <div className="col-12"><label className="form-label">Findings</label><textarea className="form-control" value={form.findings} onChange={e => setForm({ ...form, findings: e.target.value })} /></div>
         <div className="col-12"><label className="form-label">Recommendation</label><input className="form-control" value={form.recommendation} onChange={e => setForm({ ...form, recommendation: e.target.value })} /></div>
         <div className="col-12"><label className="form-label">Conditions</label><textarea className="form-control" value={form.conditions} onChange={e => setForm({ ...form, conditions: e.target.value })} /></div>
