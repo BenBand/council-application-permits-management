@@ -645,6 +645,29 @@ a:hover {
   z-index: 1040;
 }
 
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--mauve-600);
+  cursor: pointer;
+  padding: 0;
+}
+.icon-btn:hover {
+  background: #f7f4f6;
+  border-color: var(--mauve-400);
+  color: var(--mauve-800);
+}
+.icon-btn > .icon {
+  width: 18px;
+  height: 18px;
+}
+
 .menu-toggle {
   display: none;
 }

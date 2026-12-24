@@ -293,6 +293,7 @@ const ProfilePage = ({ user, setUser }) => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ fullName: '', nrcOrPassportNumber: '', phoneNumber: '', email: '' });
 
   const load = async () => {
@@ -347,14 +348,37 @@ const ProfilePage = ({ user, setUser }) => {
 
       <div className="card">
         <div className="card-body">
-          <h5>Edit Personal Details</h5>
-          <form onSubmit={handleSave}>
-            <FormField label="Full Name" id="profile-name" type="text" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
-            <FormField label="NRC / Passport Number" id="profile-nrc" type="text" value={form.nrcOrPassportNumber} onChange={(e) => setForm({ ...form, nrcOrPassportNumber: e.target.value })} required />
-            <FormField label="Phone Number" id="profile-phone" type="text" value={form.phoneNumber} onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })} required />
-            <FormField label="Email Address" id="profile-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-            <button type="submit" className="btn btn-primary mt-3" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</button>
-          </form>
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 className="mb-0">{editing ? 'Edit Personal Details' : 'Personal Details'}</h5>
+            {!editing && (
+              <button type="button" className="btn btn-outline-social" onClick={() => { setEditing(true); setError(''); setSuccess(''); }}>
+                <Icon name="edit" size={16} /> Edit
+              </button>
+            )}
+          </div>
+          {!editing ? (
+            <div className="row g-3">
+              <div className="col-md-6"><label className="form-label">Full Name</label><input className="form-control" value={form.fullName} readOnly /></div>
+              <div className="col-md-6"><label className="form-label">NRC / Passport Number</label><input className="form-control" value={form.nrcOrPassportNumber} readOnly /></div>
+              <div className="col-md-6"><label className="form-label">Phone Number</label><input className="form-control" value={form.phoneNumber} readOnly /></div>
+              <div className="col-md-6"><label className="form-label">Email Address</label><input className="form-control" value={form.email} readOnly /></div>
+            </div>
+          ) : (
+            <form onSubmit={handleSave}>
+              <FormField label="Full Name" id="profile-name" type="text" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
+              <FormField label="NRC / Passport Number" id="profile-nrc" type="text" value={form.nrcOrPassportNumber} onChange={(e) => setForm({ ...form, nrcOrPassportNumber: e.target.value })} required />
+              <FormField label="Phone Number" id="profile-phone" type="text" value={form.phoneNumber} onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })} required />
+              <FormField label="Email Address" id="profile-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+              <div className="d-flex gap-2 mt-3">
+                <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</button>
+                <button type="button" className="btn btn-outline-social" onClick={() => {
+                  setEditing(false);
+                  setError(''); setSuccess('');
+                  setForm({ fullName: profile?.fullName || '', nrcOrPassportNumber: profile?.nrcOrPassportNumber || '', phoneNumber: profile?.phoneNumber || '', email: profile?.email || '' });
+                }}>Cancel</button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>
