@@ -545,7 +545,7 @@ const ApplicationsList = ({ user }) => {
       const token = localStorage.getItem('token');
       const res = await fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json();
-      const filtered = user.role === 'planner' ? data.filter(a => a.plannerId === user.id) : data;
+      const filtered = user.role === 'planner' ? data.filter(a => a.plannerId === user.id || a.stage === 'planning_review') : data;
       setApplications(Array.isArray(filtered) ? filtered : []);
     } catch { setApplications([]); } finally { setLoading(false); }
   };
@@ -795,6 +795,15 @@ const ApplicationDetail = ({ user }) => {
       <div className="page-header">
         <div><h2>Application {app.referenceNumber}</h2><p>{app.permitType} · {app.category || 'General'}</p></div>
         <Link to="/applications" className="btn btn-outline-social">Back</Link>
+        {user.role === 'clerk' && app.stage === 'clerk_review' && (
+          <Link to={`/clerk/checklist/${id}`} className="btn btn-primary"><Icon name="documents" size={18} /> Review Documents</Link>
+        )}
+        {user.role === 'planner' && (app.stage === 'planning_review' || app.plannerId === user.id) && (
+          <Link to={`/planner/review/${id}`} className="btn btn-primary"><Icon name="inspections" size={18} /> Planner Review</Link>
+        )}
+        {user.role === 'director' && (app.stage === 'committee' || app.stage === 'director_decision') && (
+          <Link to={`/director/decision/${id}`} className="btn btn-primary"><Icon name="check" size={18} /> Director Decision</Link>
+        )}
       </div>
 
       <div className="row g-4">
