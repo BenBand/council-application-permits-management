@@ -19,10 +19,6 @@ const NAV_BY_ROLE = {
         { to: '/payments', label: 'Payments', icon: 'payments' },
       ],
     },
-    {
-      label: 'Search',
-      items: [{ to: '/search', label: 'Search', icon: 'search' }],
-    },
   ],
   clerk: [
     {

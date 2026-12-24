@@ -149,8 +149,6 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
           </div>
         )}
 
-        <hr />
-
         {/* Manual Entry Form */}
         <div className="site-map-manual-entry card">
           <div className="card-body">
