@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { Routes, Route, Navigate, Link, useNavigate, useParams } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { Icon } from './components/ui';
-import ZambianSiteMap from './components/zambian-site-map';
+import ZambianSiteMap, { ZAMBIA_PROVINCES, ZAMBIA_LOCATIONS } from './components/zambian-site-map';
 import {
   EmptyState, LoadingState, ErrorState, OfflineBanner, ProgressBar,
   NoSearchResults, PermissionDenied, SessionExpired, FormField, FormErrorBanner, SuccessState,
@@ -557,13 +557,49 @@ const ApplicationsList = ({ user }) => {
 // ============================================================================
 // Application Form
 // ============================================================================
+const OtherSelect = ({ id, label, value, other, onChange, onOtherChange, options, placeholder = 'Select…', required = false }) => {
+  const isOther = value === '__other__';
+  return (
+    <div>
+      <label className="form-label" htmlFor={id}>{label}{required && <span className="form-required"> *</span>}</label>
+      <select id={id} className="form-select" value={isOther ? '__other__' : value}
+        onChange={(e) => {
+          const v = e.target.value;
+          onChange(v);
+          if (onOtherChange) onOtherChange(v === '__other__' ? '' : '');
+        }}
+        required={!isOther && required}>
+        <option value="">{placeholder}</option>
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+        <option value="__other__">Others…</option>
+      </select>
+      {isOther && (
+        <input className="form-control mt-2" value={other || ''} placeholder={`Enter ${label.toLowerCase()}`}
+          onChange={(e) => onOtherChange && onOtherChange(e.target.value)} />
+      )}
+    </div>
+  );
+};
+
 const ApplicationForm = ({ user }) => {
-  const [form, setForm] = useState({ permitType: '', category: '', plotNumber: '', ward: '', township: '', description: '', size: '', purpose: '', siteId: '', area: '', province: '', zone: '', constituency: '' });
+  const [form, setForm] = useState({ permitType: '', category: '', plotNumber: '', ward: '', township: '', description: '', size: '', purpose: '', siteId: '', area: '', province: '', zone: '', constituency: '', categoryOther: '', sizeOther: '', purposeOther: '', wardOther: '', townshipOther: '', areaOther: '', zoneOther: '', constituencyOther: '', provinceOther: '' });
   const [files, setFiles] = useState([]);
   const [error, setError] = useState('');
   const [sites, setSites] = useState([]);
   const [mapSelected, setMapSelected] = useState(null);
   const navigate = useNavigate();
+
+  const locOptions = (key) => {
+    const p = form.province;
+    if (p === '__other__') return [];
+    const loc = ZAMBIA_LOCATIONS[p] || {};
+    if (key === 'ward') return loc.wards || [];
+    if (key === 'constituency') return loc.constituencies || [];
+    if (key === 'township') return loc.townships || [];
+    if (key === 'area') return loc.areas || [];
+    if (key === 'zone') return ['Zone A', 'Zone B', 'Zone C', 'Zone D', 'Zone E'];
+    return [];
+  };
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
@@ -576,9 +612,25 @@ const ApplicationForm = ({ user }) => {
     if (!form.permitType || !form.description) { setError('Permit type and description are required'); return; }
     try {
       const token = localStorage.getItem('token');
+      const resolve = (k) => form[k] === '__other__' ? (form[k + 'Other'] || '') : form[k];
+      const payload = {
+        permitType: form.permitType,
+        category: resolve('category'),
+        plotNumber: form.plotNumber,
+        ward: resolve('ward'),
+        township: resolve('township'),
+        description: form.description,
+        size: resolve('size'),
+        purpose: resolve('purpose'),
+        siteId: form.siteId || null,
+        area: resolve('area'),
+        province: form.province === '__other__' ? form.provinceOther : form.province,
+        zone: resolve('zone'),
+        constituency: resolve('constituency'),
+      };
       const res = await fetch(`${API}/applications`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ permitType: form.permitType, category: form.category, plotNumber: form.plotNumber, ward: form.ward, township: form.township, description: form.description, size: form.size, purpose: form.purpose, siteId: form.siteId || null, area: form.area, province: form.province, zone: form.zone, constituency: form.constituency }),
+        body: JSON.stringify(payload),
       });
       if (res.ok) {
         const created = await res.json();
@@ -593,14 +645,22 @@ const ApplicationForm = ({ user }) => {
 
   const handleMapSelect = (data) => {
     setMapSelected(data);
+    const province = data.province || data.name || '';
+    const loc = ZAMBIA_LOCATIONS[province] || {};
+    const resolve = (key, value) => {
+      if (!value) return { [key]: '', [key + 'Other']: '' };
+      const opts = key === 'ward' ? loc.wards || [] : key === 'constituency' ? loc.constituencies || [] : key === 'township' ? loc.townships || [] : key === 'area' ? loc.areas || [] : ['Zone A', 'Zone B', 'Zone C', 'Zone D', 'Zone E'];
+      return opts.includes(value) ? { [key]: value, [key + 'Other']: '' } : { [key]: '__other__', [key + 'Other']: value };
+    };
     setForm(prev => ({
       ...prev,
-      area: data.area || data.name || '',
-      province: data.province || data.name || '',
-      ward: data.ward || '',
-      zone: data.zone || '',
-      constituency: data.constituency || '',
-      township: prev.township || data.capital || '',
+      province,
+      provinceOther: '',
+      ...resolve('township', data.capital || ''),
+      ...resolve('area', data.area || ''),
+      ...resolve('ward', data.ward || ''),
+      ...resolve('zone', data.zone || ''),
+      ...resolve('constituency', data.constituency || ''),
     }));
   };
 
@@ -640,26 +700,79 @@ const ApplicationForm = ({ user }) => {
       <ZambianSiteMap onSelect={handleMapSelect} />
       {mapSelected && <div className="alert alert-success mt-3"><Icon name="map-pin" size={16} /> Map selected <strong>{mapSelected.name || mapSelected.area}</strong> — Province: <strong>{mapSelected.province}</strong>, Ward: <strong>{mapSelected.ward}</strong>, Zone: <strong>{mapSelected.zone}</strong>, Constituency: <strong>{mapSelected.constituency}</strong></div>}
 
-      <form onSubmit={handleSubmit} className="row g-3 mb-4">
+<form onSubmit={handleSubmit} className="row g-3 mb-4">
         <FormField label="Permit Type" id="app-type" as="select" value={form.permitType} onChange={(e) => setForm({ ...form, permitType: e.target.value })} required>
           <option value="">Select type</option><option value="Building Permit">Building Permit</option><option value="Trading Licence">Trading Licence</option><option value="Land Allocation">Land Allocation</option>
         </FormField>
-        <div className="col-md-6"><label className="form-label">Category</label><input className="form-control" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} /></div>
+        <div className="col-md-6">
+          <OtherSelect id="app-category" label="Category" value={form.category} other={form.categoryOther}
+            onChange={(v) => setForm({ ...form, category: v, categoryOther: v === '__other__' ? '' : form.categoryOther })}
+            onOtherChange={(v) => setForm({ ...form, categoryOther: v })}
+            options={['Residential', 'Commercial', 'Industrial', 'Agricultural', 'Public/Government', 'Mixed Use']}
+            placeholder="Select category" />
+        </div>
         <div className="col-md-6"><label className="form-label">Plot Number</label><input className="form-control" value={form.plotNumber} onChange={e => setForm({ ...form, plotNumber: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Ward</label><input className="form-control" value={form.ward} onChange={e => setForm({ ...form, ward: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Township</label><input className="form-control" value={form.township} onChange={e => setForm({ ...form, township: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Area / Place</label><input className="form-control" value={form.area} onChange={e => setForm({ ...form, area: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Province</label><input className="form-control" value={form.province} onChange={e => setForm({ ...form, province: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Zone</label><input className="form-control" value={form.zone} onChange={e => setForm({ ...form, zone: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Constituency</label><input className="form-control" value={form.constituency} onChange={e => setForm({ ...form, constituency: e.target.value })} /></div>
+        <div className="col-md-6">
+          <OtherSelect id="app-ward" label="Ward" value={form.ward} other={form.wardOther}
+            onChange={(v) => setForm({ ...form, ward: v, wardOther: v === '__other__' ? '' : form.wardOther })}
+            onOtherChange={(v) => setForm({ ...form, wardOther: v })}
+            options={locOptions('ward')} placeholder="Select ward" />
+        </div>
+        <div className="col-md-6">
+          <OtherSelect id="app-township" label="Township" value={form.township} other={form.townshipOther}
+            onChange={(v) => setForm({ ...form, township: v, townshipOther: v === '__other__' ? '' : form.townshipOther })}
+            onOtherChange={(v) => setForm({ ...form, townshipOther: v })}
+            options={locOptions('township')} placeholder="Select township" />
+        </div>
+        <div className="col-md-6">
+          <OtherSelect id="app-area" label="Area / Place" value={form.area} other={form.areaOther}
+            onChange={(v) => setForm({ ...form, area: v, areaOther: v === '__other__' ? '' : form.areaOther })}
+            onOtherChange={(v) => setForm({ ...form, areaOther: v })}
+            options={locOptions('area')} placeholder="Select area" />
+        </div>
+        <div className="col-md-6">
+          <OtherSelect id="app-province" label="Province" value={form.province} other={form.provinceOther}
+            onChange={(v) => setForm(prev => ({
+              ...prev,
+              province: v,
+              provinceOther: v === '__other__' ? '' : prev.provinceOther,
+              ward: '', wardOther: '', township: '', townshipOther: '', area: '', areaOther: '', zone: '', zoneOther: '', constituency: '', constituencyOther: '',
+            }))}
+            onOtherChange={(v) => setForm({ ...form, provinceOther: v })}
+            options={ZAMBIA_PROVINCES.map(p => p.name)} placeholder="Select province" />
+        </div>
+        <div className="col-md-6">
+          <OtherSelect id="app-zone" label="Zone" value={form.zone} other={form.zoneOther}
+            onChange={(v) => setForm({ ...form, zone: v, zoneOther: v === '__other__' ? '' : form.zoneOther })}
+            onOtherChange={(v) => setForm({ ...form, zoneOther: v })}
+            options={locOptions('zone')} placeholder="Select zone" />
+        </div>
+        <div className="col-md-6">
+          <OtherSelect id="app-constituency" label="Constituency" value={form.constituency} other={form.constituencyOther}
+            onChange={(v) => setForm({ ...form, constituency: v, constituencyOther: v === '__other__' ? '' : form.constituencyOther })}
+            onOtherChange={(v) => setForm({ ...form, constituencyOther: v })}
+            options={locOptions('constituency')} placeholder="Select constituency" />
+        </div>
         <FormField label="Description" id="app-description" as="textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required rows={3} />
-        <div className="col-md-6"><label className="form-label">Size</label><input className="form-control" value={form.size} onChange={e => setForm({ ...form, size: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Purpose</label><input className="form-control" value={form.purpose} onChange={e => setForm({ ...form, purpose: e.target.value })} /></div>
-         <div className="col-md-6"><label className="form-label">Site</label><select className="form-select" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })}>
+        <div className="col-md-6">
+          <OtherSelect id="app-size" label="Size" value={form.size} other={form.sizeOther}
+            onChange={(v) => setForm({ ...form, size: v, sizeOther: v === '__other__' ? '' : form.sizeOther })}
+            onOtherChange={(v) => setForm({ ...form, sizeOther: v })}
+            options={['Under 500 sqm', '500–1,000 sqm', '1,000–5,000 sqm', '5,000–20,000 sqm', 'Over 20,000 sqm']}
+            placeholder="Select size" />
+        </div>
+        <div className="col-md-6">
+          <OtherSelect id="app-purpose" label="Purpose" value={form.purpose} other={form.purposeOther}
+            onChange={(v) => setForm({ ...form, purpose: v, purposeOther: v === '__other__' ? '' : form.purposeOther })}
+            onOtherChange={(v) => setForm({ ...form, purposeOther: v })}
+            options={['Residential', 'Commercial', 'Industrial', 'Agricultural', 'Public/Government', 'Mixed Use']}
+            placeholder="Select purpose" />
+        </div>
+        <div className="col-md-6"><label className="form-label">Site</label><select className="form-select" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })}>
           <option value="">No site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select></div>
-         <div className="col-12"><label className="form-label">Supporting Documents</label><input type="file" className="form-control" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onChange={(e) => setFiles(Array.from(e.target.files || []))} /></div>
-         <div className="col-12"><button className="btn btn-primary w-100" type="submit">{user.role === 'clerk' ? 'Register Application' : 'Submit Application'}</button></div>
+        <div className="col-12"><label className="form-label">Supporting Documents</label><input type="file" className="form-control" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onChange={(e) => setFiles(Array.from(e.target.files || []))} /></div>
+        <div className="col-12"><button className="btn btn-primary w-100" type="submit">{user.role === 'clerk' ? 'Register Application' : 'Submit Application'}</button></div>
       </form>
     </div>
   );

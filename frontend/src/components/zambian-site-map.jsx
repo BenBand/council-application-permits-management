@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-const ZAMBIA_PROVINCES = [
+export const ZAMBIA_PROVINCES = [
   { key: 'central', name: 'Central', capital: 'Kabwe', color: '#e8a87c' },
   { key: 'copperbelt', name: 'Copperbelt', capital: 'Ndola', color: '#f1c40f' },
   { key: 'eastern', name: 'Eastern', capital: 'Chipata', color: '#2ecc71' },
@@ -13,8 +13,73 @@ const ZAMBIA_PROVINCES = [
   { key: 'western', name: 'Western', capital: 'Mongu', color: '#34495e' },
 ];
 
+export const ZAMBIA_LOCATIONS = {
+  'Central': {
+    townships: ['Kabwe', 'Kabulonga', 'Chitengwa', 'Maika', 'Kanyanga'],
+    wards: ['Kabwe Central', 'Kabwe East', 'Kabwe West', 'Chitengwa', 'Maika'],
+    constituencies: ['Kabwe Central', 'Kabwe East', 'Kabwe West', "Ng'ombe"],
+    areas: ['Kabwe', 'Chitengwa', 'Maika', 'Kanyanga'],
+  },
+  'Copperbelt': {
+    townships: ['Ndola', 'Kitwe', 'Chingola', 'Mufulira', 'Luanshya'],
+    wards: ['Ndola Central', 'Nkana', 'Chamboli', 'Kitwe Central', 'Parklands'],
+    constituencies: ['Ndola Central', 'Nkana', 'Chamboli', 'Kitwe Central', 'Parklands'],
+    areas: ['Ndola', 'Kitwe', 'Chingola', 'Mufulira', 'Luanshya'],
+  },
+  'Eastern': {
+    townships: ['Chipata', 'Lundazi', 'Petauke', 'Katete', 'Munbei'],
+    wards: ['Chipata Central', 'Lundazi', 'Petauke', 'Katete'],
+    constituencies: ['Chipata Central', 'Lundazi', 'Petauke', 'Katete'],
+    areas: ['Chipata', 'Lundazi', 'Petauke', 'Katete'],
+  },
+  'Luapula': {
+    townships: ['Mansa', 'Kawambwa', 'Samfya', 'Chiengi', 'Nchelenge'],
+    wards: ['Mansa Central', 'Kawambwa', 'Samfya', 'Chiengi'],
+    constituencies: ['Mansa Central', 'Kawambwa', 'Samfya', 'Chiengi'],
+    areas: ['Mansa', 'Kawambwa', 'Samfya', 'Chiengi'],
+  },
+  'Lusaka': {
+    townships: ['Lusaka', 'Kabulonga', 'Chilenje', 'Cairo', 'Mtendere', 'Kwacha'],
+    wards: ['Lusaka Central', 'Lusaka East', 'Lusaka West', 'Kabulonga', 'Chilenje'],
+    constituencies: ['Lusaka Central', 'Lusaka East', 'Lusaka West', 'Kabulonga', 'Chilenje'],
+    areas: ['Lusaka', 'Kabulonga', 'Chilenje', 'Cairo', 'Mtendere', 'Kwacha'],
+  },
+  'Muchinga': {
+    townships: ['Chinsali', 'Mpika', 'Isoka', 'Lavushimanda'],
+    wards: ['Chinsali Central', 'Mpika', 'Isoka', 'Lavushimanda'],
+    constituencies: ['Chinsali Central', 'Mpika', 'Isoka', 'Lavushimanda'],
+    areas: ['Chinsali', 'Mpika', 'Isoka', 'Lavushimanda'],
+  },
+  'Northern': {
+    townships: ['Kasama', 'Mbala', 'Mpulungu', 'Chilubi', 'Luwingu'],
+    wards: ['Kasama Central', 'Mbala', 'Mpulungu', 'Luwingu'],
+    constituencies: ['Kasama Central', 'Mbala', 'Mpulungu', 'Luwingu'],
+    areas: ['Kasama', 'Mbala', 'Mpulungu', 'Luwingu'],
+  },
+  'North-Western': {
+    townships: ['Solwezi', 'Mufumbwe', 'Kasempa', 'Mwinilunga', 'Zambezi'],
+    wards: ['Solwezi Central', 'Mufumbwe', 'Kasempa', 'Mwinilunga'],
+    constituencies: ['Solwezi Central', 'Mufumbwe', 'Kasempa', 'Mwinilunga'],
+    areas: ['Solwezi', 'Mufumbwe', 'Kasempa', 'Mwinilunga', 'Zambezi'],
+  },
+  'Southern': {
+    townships: ['Livingstone', 'Choma', 'Namwala', 'Monze', 'Kalomo', 'Mazabuka'],
+    wards: ['Livingstone Central', 'Choma', 'Namwala', 'Monze', 'Kalomo'],
+    constituencies: ['Livingstone Central', 'Choma', 'Namwala', 'Monze', 'Kalomo'],
+    areas: ['Livingstone', 'Choma', 'Namwala', 'Monze', 'Kalomo', 'Mazabuka'],
+  },
+  'Western': {
+    townships: ['Mongu', 'Senanga', 'Kaoma', 'Ikelenge'],
+    wards: ['Mongu Central', 'Senanga', 'Kaoma', 'Ikelenge'],
+    constituencies: ['Mongu Central', 'Senanga', 'Kaoma', 'Ikelenge'],
+    areas: ['Mongu', 'Senanga', 'Kaoma', 'Ikelenge'],
+  },
+};
+
 const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
   const [selected, setSelected] = useState(null);
+  const [manualProvince, setManualProvince] = useState('');
+  const [manualProvinceOther, setManualProvinceOther] = useState('');
 
   const handleProvinceClick = (province) => {
     setSelected(province);
@@ -37,7 +102,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'western'))}
               data-province="western"
             />
-            <text x="75" y="135" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Western</text>
+            <text x="75" y="135" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Western</text>
 
             {/* North-Western */}
             <path
@@ -47,7 +112,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'northwestern'))}
               data-province="northwestern"
             />
-            <text x="175" y="105" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">N-Western</text>
+            <text x="175" y="105" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">N-Western</text>
 
             {/* Central */}
             <path
@@ -57,7 +122,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'central'))}
               data-province="central"
             />
-            <text x="265" y="85" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Central</text>
+            <text x="265" y="85" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Central</text>
 
             {/* Copperbelt */}
             <path
@@ -67,7 +132,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'copperbelt'))}
               data-province="copperbelt"
             />
-            <text x="275" y="95" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Copperbelt</text>
+            <text x="275" y="95" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Copperbelt</text>
 
             {/* Luapula */}
             <path
@@ -77,7 +142,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'luapula'))}
               data-province="luapula"
             />
-            <text x="350" y="115" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Luapula</text>
+            <text x="350" y="115" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Luapula</text>
 
             {/* Northern */}
             <path
@@ -87,7 +152,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'northern'))}
               data-province="northern"
             />
-            <text x="370" y="155" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Northern</text>
+            <text x="370" y="155" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Northern</text>
 
             {/* Muchinga */}
             <path
@@ -97,7 +162,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'muchinga'))}
               data-province="muchinga"
             />
-            <text x="455" y="135" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Muchinga</text>
+            <text x="455" y="135" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Muchinga</text>
 
             {/* Eastern */}
             <path
@@ -107,7 +172,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'eastern'))}
               data-province="eastern"
             />
-            <text x="440" y="185" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Eastern</text>
+            <text x="440" y="185" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Eastern</text>
 
             {/* Lusaka */}
             <path
@@ -117,7 +182,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'lusaka'))}
               data-province="lusaka"
             />
-            <text x="300" y="130" fontSize="9" fill="#fff" textAnchor="middle" pointerEvents="none" fontWeight="600">Lusaka</text>
+            <text x="300" y="130" fontSize="11" fill="#fff" textAnchor="middle" pointerEvents="none" fontWeight="600">Lusaka</text>
 
             {/* Southern */}
             <path
@@ -127,16 +192,16 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               onClick={() => handleProvinceClick(ZAMBIA_PROVINCES.find(p => p.key === 'southern'))}
               data-province="southern"
             />
-            <text x="200" y="175" fontSize="9" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Southern</text>
+            <text x="200" y="175" fontSize="11" fill="#333" textAnchor="middle" pointerEvents="none" fontWeight="600">Southern</text>
 
             {/* Lake / divider line */}
             <path d="M130 190 Q 150 210 180 200 Q 210 190 240 200 Q 270 210 300 200" stroke="#bdc3c7" strokeWidth="2" fill="none" strokeDasharray="6 4" />
-            <text x="215" y="215" fontSize="9" fill="#7f8c8d" textAnchor="middle">Lake Kariba / Kafue</text>
+            <text x="215" y="215" fontSize="11" fill="#7f8c8d" textAnchor="middle">Lake Kariba / Kafue</text>
           </svg>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 8 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12 }}>
             {ZAMBIA_PROVINCES.map(p => (
-              <span key={p.key} style={{ fontSize: 10, padding: '3px 8px', borderRadius: 10, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#666', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p) }}>{p.name}</span>
+              <span key={p.key} style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#444', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p), lineHeight: 1.2 }}>{p.name}</span>
             ))}
           </div>
         </div>
@@ -159,7 +224,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               const formData = new FormData(e.target);
               const data = {
                 area: formData.get('area') || '',
-                province: formData.get('province') || '',
+                province: manualProvince === '__other__' ? manualProvinceOther : (manualProvince || formData.get('province') || ''),
                 ward: formData.get('ward') || '',
                 zone: formData.get('zone') || '',
                 constituency: formData.get('constituency') || '',
@@ -172,10 +237,14 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
               </div>
               <div className="col-md-4">
                 <label className="form-label">Province</label>
-                <select className="form-select" name="province">
+                <select className="form-select" name="province" value={manualProvince} onChange={(e) => setManualProvince(e.target.value)}>
                   <option value="">Select province</option>
                   {ZAMBIA_PROVINCES.map(p => <option key={p.key} value={p.name}>{p.name}</option>)}
+                  <option value="__other__">Others…</option>
                 </select>
+                {manualProvince === '__other__' && (
+                  <input className="form-control mt-2" value={manualProvinceOther} placeholder="Enter province" onChange={(e) => setManualProvinceOther(e.target.value)} />
+                )}
               </div>
               <div className="col-md-4">
                 <label className="form-label">Ward</label>
