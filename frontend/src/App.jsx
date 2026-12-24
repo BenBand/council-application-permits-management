@@ -732,10 +732,13 @@ const ApplicationForm = ({ user }) => {
       {mapSelected && <div className="alert alert-success mt-3"><Icon name="map-pin" size={16} /> Map selected <strong>{mapSelected.name || mapSelected.area}</strong> — Province: <strong>{mapSelected.province}</strong>, Ward: <strong>{mapSelected.ward}</strong>, Zone: <strong>{mapSelected.zone}</strong>, Constituency: <strong>{mapSelected.constituency}</strong></div>}
 
 <form onSubmit={handleSubmit} className="row g-3 mb-4">
-        <FormField label="Permit Type" id="app-type" as="select" value={form.permitType} onChange={(e) => setForm({ ...form, permitType: e.target.value })} required>
-          <option value="">Select type</option><option value="Building Permit">Building Permit</option><option value="Trading Licence">Trading Licence</option><option value="Land Allocation">Land Allocation</option>
-        </FormField>
-        <div className="col-md-6">
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-type" label="Permit Type" value={form.permitType} other={form.permitTypeOther}
+            onChange={(v) => setForm({ ...form, permitType: v, permitTypeOther: v === '__other__' ? '' : form.permitTypeOther })}
+            onOtherChange={(v) => setForm({ ...form, permitTypeOther: v })}
+            options={['Building Permit', 'Trading Licence', 'Land Allocation']} placeholder="Select type" required />
+        </div>
+        <div className="col-md-6 mt-3">
           <OtherSelect id="app-category" label="Category" value={form.category} other={form.categoryOther}
             onChange={(v) => setForm({ ...form, category: v, categoryOther: v === '__other__' ? '' : form.categoryOther })}
             onOtherChange={(v) => setForm({ ...form, categoryOther: v })}
@@ -743,9 +746,10 @@ const ApplicationForm = ({ user }) => {
             placeholder="Select category" />
         </div>
         <div className="col-md-6"><label className="form-label">Plot Number</label><input className="form-control" value={form.plotNumber} onChange={e => setForm({ ...form, plotNumber: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Site</label><select className="form-select" value={form.siteId} onChange={e => setForm({ ...form, siteId: e.target.value })}>
-          <option value="">No site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select></div>
+        <div className="col-md-6 mt-3">
+          <label className="form-label">Site</label>
+          <input className="form-control" value={mapSelected ? (mapSelected.name || mapSelected.area || form.siteId || '') : form.siteId} readOnly />
+        </div>
         <div className="col-12"><label className="form-label">Supporting Documents</label><input type="file" className="form-control" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onChange={(e) => setFiles(Array.from(e.target.files || []))} /></div>
         <div className="col-12"><button className="btn btn-primary w-100" type="submit">{user.role === 'clerk' ? 'Register Application' : 'Submit Application'}</button></div>
       </form>
