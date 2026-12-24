@@ -119,7 +119,7 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
         <h6 className="mb-3">Zambian Site Map — Select Province</h6>
         <p className="text-muted small mb-3">Tap a province on the map to auto-fill its name, province, ward and constituency.</p>
 
-        <div style={{ position: 'relative', width: '100%', height: 320, maxWidth: 560, margin: '0 auto 18px' }}>
+        <div style={{ position: 'relative', width: '100%', height: 320, maxWidth: 560, margin: '0 auto 18px', borderRadius: 16, overflow: 'hidden', background: 'linear-gradient(135deg,#eef2f7,#dbeafe)', boxShadow: '0 8px 24px rgba(0,0,0,.08)' }}>
           <svg width="100%" height="100%" viewBox="0 0 560 320" preserveAspectRatio="xMidYMid meet" style={{ cursor: 'default' }}>
             {/* Western */}
             <path
@@ -224,19 +224,12 @@ const ZAMBIAN_SITE_MAP = ({ onSelect }) => {
             {/* Lake / divider line */}
             <path d="M130 190 Q 150 210 180 200 Q 210 190 240 200 Q 270 210 300 200" stroke="#bdc3c7" strokeWidth="2" fill="none" strokeDasharray="6 4" />
             <text x="215" y="215" fontSize="11" fill="#7f8c8d" textAnchor="middle">Lake Kariba / Kafue</text>
-
-            {/* Roads */}
-            <path d="M40 150 Q 120 140 200 130 Q 280 120 360 140 Q 440 160 520 150" stroke="#95a5a6" strokeWidth="2" fill="none" strokeDasharray="8 4" />
-            <path d="M200 60 Q 220 120 240 180 Q 260 240 280 300" stroke="#95a5a6" strokeWidth="2" fill="none" strokeDasharray="8 4" />
-            <path d="M100 80 Q 180 100 260 120 Q 340 140 420 160" stroke="#bdc3c7" strokeWidth="1.5" fill="none" />
-            <text x="280" y="115" fontSize="9" fill="#7f8c8d" textAnchor="middle">Great North Rd</text>
-            <text x="250" y="150" fontSize="9" fill="#7f8c8d" textAnchor="middle">Great East Rd</text>
           </svg>
         </div>
 
-        <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12 }}>
+        <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 12, marginBottom: 20 }}>
           {ZAMBIA_PROVINCES.map(p => (
-            <span key={p.key} style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#444', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p), lineHeight: 1.2, whiteSpace: 'nowrap' }}>{p.name}</span>
+            <span key={p.key} style={{ fontSize: 13, padding: '6px 14px', borderRadius: 16, background: selected?.key === p.key ? p.color : '#f8f9fa', color: selected?.key === p.key ? '#fff' : '#444', fontWeight: 600, border: `1px solid ${p.color}`, cursor: 'pointer', onClick: () => handleProvinceClick(p), lineHeight: 1.2, whiteSpace: 'nowrap', boxShadow: selected?.key === p.key ? '0 2px 6px rgba(0,0,0,.2)' : 'none' }}>{p.name}</span>
           ))}
         </div>
 
