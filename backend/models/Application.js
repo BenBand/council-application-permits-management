@@ -39,7 +39,7 @@ const Application = sequelize.define('Application', {
     type: DataTypes.STRING,
   },
   status: {
-    type: DataTypes.ENUM('submitted', 'clerk_review', 'planning_review', 'site_inspection', 'committee', 'director_decision', 'approved', 'rejected'),
+    type: DataTypes.ENUM('submitted', 'clerk_review', 'planning_review', 'under_review', 'site_inspection', 'committee', 'director_decision', 'approved', 'rejected'),
     defaultValue: 'submitted',
   },
   stage: {

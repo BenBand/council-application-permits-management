@@ -333,7 +333,7 @@ app.get('/api/applications/:id', authenticateToken, scopeToOwn, async (req, res)
 // Clerk: Accept application - generates reference number (already has one), sets checklist, forwards to planner
 app.patch('/api/applications/:id/clerk-action', authenticateToken, requireRole('clerk'), async (req, res) => {
   try {
-    const { action, clerkNotes, documentsComplete } = req.body;
+    const { action, clerkNotes } = req.body;
     const application = await Application.findOne({ where: { id: req.params.id } });
     if (!application) return res.status(404).json({ error: 'Application not found' });
     if (application.stage !== 'clerk_review') {
@@ -341,7 +341,8 @@ app.patch('/api/applications/:id/clerk-action', authenticateToken, requireRole('
     }
 
     if (action === 'accept') {
-      if (!documentsComplete) {
+      const checklist = await ClerkChecklist.findOne({ where: { applicationId: req.params.id } });
+      if (!checklist || checklist.documentsComplete !== true) {
         return res.status(400).json({ error: 'Documents must be marked complete before accepting' });
       }
       await Application.update({
@@ -388,16 +389,29 @@ app.patch('/api/applications/:id/clerk-action', authenticateToken, requireRole('
 // Clerk: Update checklist
 app.patch('/api/applications/:id/clerk-checklist', authenticateToken, requireRole('clerk'), async (req, res) => {
   try {
-    const { nrcAttached, titleDeedAttached, sitePlanAttached, pacraAttached, applicantDetailsVerified, clerkNotes } = req.body;
-    const [updated] = await ClerkChecklist.update({
-      nrcAttached, titleDeedAttached, sitePlanAttached, pacraAttached,
-      applicantDetailsVerified,
-      clerkNotes,
-      clerkId: req.user.id,
-      documentsComplete: nrcAttached && titleDeedAttached && sitePlanAttached && pacraAttached && applicantDetailsVerified
-    }, { where: { applicationId: req.params.id } });
-    if (!updated) return res.status(404).json({ error: 'Checklist not found' });
-    res.json({ ok: true });
+    const checklist = await ClerkChecklist.findOne({ where: { applicationId: req.params.id } });
+    if (!checklist) return res.status(404).json({ error: 'Checklist not found' });
+
+    const boolFields = ['nrcAttached', 'titleDeedAttached', 'sitePlanAttached', 'pacraAttached', 'applicantDetailsVerified'];
+    const merged = {};
+    for (const field of boolFields) {
+      if (req.body[field] !== undefined) {
+        merged[field] = req.body[field] === true || req.body[field] === 'true' || req.body[field] === 1;
+      }
+    }
+    if (req.body.clerkNotes !== undefined) merged.clerkNotes = req.body.clerkNotes;
+
+    // Merge with the stored row so partial updates (single checkbox) don't wipe other flags,
+    // then recompute the authoritative documentsComplete from the merged state.
+    const updateObj = { clerkId: req.user.id };
+    for (const field of boolFields) {
+      if (merged[field] !== undefined) updateObj[field] = merged[field];
+    }
+    if (req.body.clerkNotes !== undefined) updateObj.clerkNotes = req.body.clerkNotes;
+    updateObj.documentsComplete = boolFields.every((f) => (merged[f] !== undefined ? merged[f] : checklist[f]) === true);
+
+    await ClerkChecklist.update(updateObj, { where: { applicationId: req.params.id } });
+    res.json({ ok: true, documentsComplete: updateObj.documentsComplete });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 

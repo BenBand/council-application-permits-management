@@ -969,8 +969,9 @@ const ClerkChecklistPage = ({ user }) => {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ action, documentsComplete: action === 'accept' }),
       });
-      if (res.ok) { load(); } else { setError('Failed'); }
-    } catch { setError('Failed'); }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { load(); } else { setError(data.error || 'Failed to ' + (action === 'accept' ? 'forward application' : 'perform action')); }
+    } catch { setError('Failed to connect to server'); }
   };
 
   const updateChecklist = async (field, value) => {
