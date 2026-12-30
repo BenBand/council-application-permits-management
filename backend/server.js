@@ -109,6 +109,8 @@ const requireRole = (...roles) => (req, res, next) => {
 
 // Scope: applicant sees own; clerk sees clerk_review inbox; planner sees assigned/planning_review;
 // director sees all except applications still at clerk stage
+const DIRECTOR_DECISION_STAGES = ['committee', 'director_decision'];
+
 const scopeToOwn = (req, res, next) => {
   const { role, id } = req.user;
   if (role === 'applicant') {
@@ -121,8 +123,8 @@ const scopeToOwn = (req, res, next) => {
     req._appScope = { [Op.or]: [{ plannerId: id }, { stage: 'planning_review' }] };
     req._appScopeAll = false;
   } else {
-    // director: all except those still with the clerk
-    req._appScope = { stage: { [Op.ne]: 'clerk_review' } };
+    // director: only applications forwarded for decision (committee / director_decision)
+    req._appScope = { stage: { [Op.in]: DIRECTOR_DECISION_STAGES } };
     req._appScopeAll = false;
   }
   next();
@@ -135,7 +137,7 @@ const canViewApplication = (user, application) => {
   if (role === 'applicant') return application.createdBy === id;
   if (role === 'clerk') return application.stage === 'clerk_review';
   if (role === 'planner') return application.plannerId === id || application.stage === 'planning_review';
-  if (role === 'director') return application.stage !== 'clerk_review';
+  if (role === 'director') return DIRECTOR_DECISION_STAGES.includes(application.stage);
   return false;
 };
 
@@ -578,9 +580,10 @@ app.get('/api/dashboard/stats', authenticateToken, requireRole('director'), asyn
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
     const pendingStages = ['clerk_review', 'planning_review', 'site_inspection', 'committee', 'director_decision'];
+    const decisionStages = ['committee', 'director_decision'];
 
-    const total = await Application.count();
-    const pending = await Application.count({ where: { stage: pendingStages } });
+    const total = await Application.count({ where: { stage: { [Op.in]: decisionStages } } });
+    const pending = await Application.count({ where: { stage: { [Op.in]: decisionStages } } });
     const approvedTotal = await Application.count({ where: { status: 'approved' } });
     const approvedThisMonth = await Application.count({
       where: { status: 'approved', updatedAt: { [Op.gte]: monthStart } }
@@ -649,7 +652,7 @@ app.get('/api/applications/search', authenticateToken, async (req, res) => {
     } else if (role === 'planner') {
       where[Op.or].push({ plannerId: id }, { stage: 'planning_review' });
     } else if (role === 'director') {
-      where.stage = { [Op.ne]: 'clerk_review' };
+      where.stage = { [Op.in]: DIRECTOR_DECISION_STAGES };
     }
     // clerk: walk-in search across all applications (no extra restriction)
 

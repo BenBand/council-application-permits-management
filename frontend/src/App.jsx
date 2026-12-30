@@ -399,10 +399,31 @@ const DashboardPage = ({ user }) => {
         fetch(`${API}/applications`, { headers }),
         fetch(`${API}/permits`, { headers }),
       ]);
-      const apps = await aRes.json();
+      const allApps = await aRes.json();
       const perms = await pRes.json();
-      setApplications(Array.isArray(apps) ? apps : []);
+      // Filter applications based on role
+      let filteredApps;
+      if (user.role === 'director') {
+        // Director only sees applications forwarded by planner (at committee or director_decision stage)
+        filteredApps = Array.isArray(allApps) ? allApps.filter(a => a.stage === 'committee' || a.stage === 'director_decision') : [];
+      } else if (user.role === 'planner') {
+        // Planner sees applications at planning_review stage or assigned to them
+        filteredApps = Array.isArray(allApps) ? allApps.filter(a => a.plannerId === user.id || a.stage === 'planning_review') : [];
+      } else {
+        // Clerk and others see all applications
+        filteredApps = Array.isArray(allApps) ? allApps : [];
+      }
+      setApplications(filteredApps);
       setPermits(Array.isArray(perms) ? perms : []);
+      // Compute statusCounts from filtered applications
+      const statusCounts = {
+        submitted: filteredApps.filter(a => a.stage === 'clerk_review').length,
+        under_review: filteredApps.filter(a => a.stage === 'planning_review').length,
+        site_inspection: filteredApps.filter(a => a.stage === 'site_inspection').length,
+        approved: filteredApps.filter(a => a.status === 'approved').length,
+        rejected: filteredApps.filter(a => a.status === 'rejected').length,
+      };
+      setStatusCounts(statusCounts);
     } catch { } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, []);
@@ -1402,11 +1423,11 @@ const DirectorDashboard = ({ user }) => {
 
   return (
     <div className="page-content">
-      <div className="page-header"><div><h2>Director Dashboard</h2><p>Management overview of all applications.</p></div></div>
+      <div className="page-header"><div><h2>Director Dashboard</h2><p>Decision queue: applications forwarded by planners for your decision. Other metrics are system-wide.</p></div></div>
 
       <div className="stat-grid">
-        <div className="stat-card tone-mauve"><div className="stat-icon"><Icon name="applications" size={22} /></div><div className="stat-body"><span>Total Applications</span><strong>{stats.total}</strong></div></div>
-        <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Pending Decision</span><strong>{stats.pending}</strong></div></div>
+        <div className="stat-card tone-mauve"><div className="stat-icon"><Icon name="applications" size={22} /></div><div className="stat-body"><span>Forwarded to You</span><strong>{stats.total}</strong></div></div>
+        <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Awaiting Decision</span><strong>{stats.pending}</strong></div></div>
         <div className="stat-card tone-pink"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Approved</span><strong>{stats.approved}</strong></div></div>
         <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="alert" size={22} /></div><div className="stat-body"><span>Rejected</span><strong>{stats.rejected}</strong></div></div>
         <div className="stat-card tone-pink"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Approved This Month</span><strong>{stats.approvedThisMonth}</strong></div></div>
