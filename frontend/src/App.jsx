@@ -988,7 +988,7 @@ const ClerkChecklistPage = ({ user }) => {
     try {
       const res = await fetch(`${API}/applications/${id}/clerk-action`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ action, documentsComplete: action === 'accept' }),
+        body: JSON.stringify({ action }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) { load(); } else { setError(data.error || 'Failed to ' + (action === 'accept' ? 'forward application' : 'perform action')); }
@@ -1408,13 +1408,35 @@ const DirectorDecisionPage = ({ user }) => {
 const DirectorDashboard = ({ user }) => {
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, approvedThisMonth: 0, rejected: 0, delayedOver14Days: 0, avgDaysToDecision: 0, byWard: [] });
   const [loading, setLoading] = useState(true);
+  const [directorTotal, setDirectorTotal] = useState(0);
 
   const load = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/dashboard/stats`, { headers: { Authorization: `Bearer ${token}` } });
-      setStats(await res.json());
+      const [statsRes, appsRes] = await Promise.all([
+        fetch(`${API}/dashboard/stats`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${token}` } }),
+      ]);
+      const statsData = await statsRes.json();
+      const allApps = await appsRes.json();
+      
+      // Filter applications forwarded to director (at committee or director_decision stage)
+      const forwardedApps = allApps.filter(
+        (a) => a.stage === 'committee' || a.stage === 'director_decision'
+      );
+      setDirectorTotal(forwardedApps.length);
+      
+      setStats({
+        total: statsData.total,
+        pending: statsData.pending,
+        approved: statsData.approved,
+        approvedThisMonth: statsData.approvedThisMonth,
+        rejected: statsData.rejected,
+        delayedOver14Days: statsData.delayedOver14Days,
+        avgDaysToDecision: statsData.avgDaysToDecision,
+        byWard: statsData.byWard,
+      });
     } catch { } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, []);
@@ -1426,7 +1448,7 @@ const DirectorDashboard = ({ user }) => {
       <div className="page-header"><div><h2>Director Dashboard</h2><p>Decision queue: applications forwarded by planners for your decision. Other metrics are system-wide.</p></div></div>
 
       <div className="stat-grid">
-        <div className="stat-card tone-mauve"><div className="stat-icon"><Icon name="applications" size={22} /></div><div className="stat-body"><span>Forwarded to You</span><strong>{stats.total}</strong></div></div>
+        <div className="stat-card tone-mauve"><div className="stat-icon"><Icon name="applications" size={22} /></div><div className="stat-body"><span>Forwarded to You</span><strong>{directorTotal}</strong></div></div>
         <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Awaiting Decision</span><strong>{stats.pending}</strong></div></div>
         <div className="stat-card tone-pink"><div className="stat-icon"><Icon name="notes" size={22} /></div><div className="stat-body"><span>Approved</span><strong>{stats.approved}</strong></div></div>
         <div className="stat-card tone-neutral"><div className="stat-icon"><Icon name="alert" size={22} /></div><div className="stat-body"><span>Rejected</span><strong>{stats.rejected}</strong></div></div>
