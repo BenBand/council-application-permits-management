@@ -1027,16 +1027,18 @@ const ClerkChecklistPage = ({ user }) => {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        setChecklist(prev => ({
-          ...prev,
-          [field]: value,
-          documentsComplete:
-            prev.nrcAttached &&
-            prev.titleDeedAttached &&
-            prev.sitePlanAttached &&
-            prev.pacraAttached &&
-            prev.applicantDetailsVerified,
-        }));
+        setChecklist(prev => {
+          const updated = { ...prev, [field]: value };
+          return {
+            ...updated,
+            documentsComplete:
+              updated.nrcAttached &&
+              updated.titleDeedAttached &&
+              updated.sitePlanAttached &&
+              updated.pacraAttached &&
+              updated.applicantDetailsVerified,
+          };
+        });
       } else { setError('Failed to update'); }
     } catch { setError('Failed to connect to server'); }
   };
