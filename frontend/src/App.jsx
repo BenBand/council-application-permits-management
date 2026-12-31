@@ -974,7 +974,22 @@ const ClerkChecklistPage = ({ user }) => {
       setDocuments(Array.isArray(allDocs) ? allDocs.filter(d => d.relatedId === id && d.relatedTo === 'application') : []);
       const clerkRes = await fetch(`${API}/applications/${id}`, { headers });
       const appFull = await clerkRes.json();
-      setChecklist(appFull.clerkChecklists?.[0] || null);
+      // ClerkChecklist association may not be included in the API fetch;
+      // fall back to a default empty checklist so the clerk can proceed
+      const storedChecklist = appFull.clerkChecklists?.[0];
+      setChecklist(
+        storedChecklist ||
+        {
+          nrcAttached: false,
+          titleDeedAttached: false,
+          sitePlanAttached: false,
+          pacraAttached: false,
+          applicantDetailsVerified: false,
+          documentsComplete: false,
+          clerkNotes: '',
+          clerkId: null,
+        }
+      );
     } catch { setError('Failed to load'); } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, [id]);
@@ -991,19 +1006,39 @@ const ClerkChecklistPage = ({ user }) => {
         body: JSON.stringify({ action }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok) { load(); } else { setError(data.error || 'Failed to ' + (action === 'accept' ? 'forward application' : 'perform action')); }
+      if (res.ok) {
+        // Clerk action succeeded; the backend updates the application stage
+        // and creates a case note. The checklist state is already synced via
+        // updateChecklist PATCHes; no need to call load() which would reset it.
+        setError('');
+        if (action === 'accept') {
+          setError('Application forwarded to planner successfully');
+        }
+      } else { setError(data.error || 'Failed to ' + (action === 'accept' ? 'forward application' : 'perform action')); }
     } catch { setError('Failed to connect to server'); }
   };
 
   const updateChecklist = async (field, value) => {
     const token = localStorage.getItem('token');
     try {
-      await fetch(`${API}/applications/${id}/clerk-checklist`, {
+      const res = await fetch(`${API}/applications/${id}/clerk-checklist`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ [field]: value }),
       });
-      load();
-    } catch { setError('Failed to update'); }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setChecklist(prev => ({
+          ...prev,
+          [field]: value,
+          documentsComplete:
+            prev.nrcAttached &&
+            prev.titleDeedAttached &&
+            prev.sitePlanAttached &&
+            prev.pacraAttached &&
+            prev.applicantDetailsVerified,
+        }));
+      } else { setError('Failed to update'); }
+    } catch { setError('Failed to connect to server'); }
   };
 
   const docsComplete = checklist ? (
