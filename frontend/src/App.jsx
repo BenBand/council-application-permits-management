@@ -407,8 +407,8 @@ const DashboardPage = ({ user }) => {
         // Director only sees applications forwarded by planner (at committee or director_decision stage)
         filteredApps = Array.isArray(allApps) ? allApps.filter(a => a.stage === 'committee' || a.stage === 'director_decision') : [];
       } else if (user.role === 'planner') {
-        // Planner sees applications at planning_review stage or assigned to them
-        filteredApps = Array.isArray(allApps) ? allApps.filter(a => a.plannerId === user.id || a.stage === 'planning_review') : [];
+        // Planner only sees applications forwarded by clerk (at planning_review stage)
+        filteredApps = Array.isArray(allApps) ? allApps.filter(a => a.stage === 'planning_review') : [];
       } else if (user.role === 'clerk') {
         // Clerk only sees applications at clerk_review stage
         filteredApps = Array.isArray(allApps) ? allApps.filter(a => a.stage === 'clerk_review') : [];
