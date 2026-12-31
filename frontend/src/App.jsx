@@ -977,10 +977,10 @@ const ClerkInbox = ({ user }) => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache' }, cache: 'no-store' });
       const data = await res.json();
-      // Clerk sees only applications at clerk_review stage
-      setApplications(Array.isArray(data) ? data.filter(a => a.stage === 'clerk_review') : []);
+      // Backend already filters by stage for clerks; display all returned
+      setApplications(Array.isArray(data) ? data : []);
     } catch { setApplications([]); } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, []);
@@ -991,6 +991,7 @@ const ClerkInbox = ({ user }) => {
     <div className="page-content">
       <div className="page-header">
         <div><h2>Clerk Inbox</h2><p>{applications.length} application{applications.length === 1 ? '' : 's'} awaiting document review.</p></div>
+        <button type="button" className="btn btn-outline-social" onClick={() => load()} disabled={loading}>Refresh</button>
       </div>
       {applications.length === 0 && <EmptyState icon="applications" title="Inbox empty" description="No applications awaiting clerk review." />}
       {applications.length > 0 && (
