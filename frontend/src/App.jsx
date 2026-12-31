@@ -409,9 +409,9 @@ const DashboardPage = ({ user }) => {
       } else if (user.role === 'planner') {
         // Planner sees applications at planning_review stage or assigned to them
         filteredApps = Array.isArray(allApps) ? allApps.filter(a => a.plannerId === user.id || a.stage === 'planning_review') : [];
-      } else {
-        // Clerk and others see all applications
-        filteredApps = Array.isArray(allApps) ? allApps : [];
+      } else if (user.role === 'clerk') {
+        // Clerk only sees applications at clerk_review stage
+        filteredApps = Array.isArray(allApps) ? allApps.filter(a => a.stage === 'clerk_review') : [];
       }
       setApplications(filteredApps);
       setPermits(Array.isArray(perms) ? perms : []);
@@ -979,8 +979,8 @@ const ClerkInbox = ({ user }) => {
       const token = localStorage.getItem('token');
       const res = await fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache' }, cache: 'no-store' });
       const data = await res.json();
-      // Backend already filters by stage for clerks; display all returned
-      setApplications(Array.isArray(data) ? data : []);
+      // Clerk inbox shows only applications at clerk_review stage
+      setApplications(Array.isArray(data) ? data.filter(a => a.stage === 'clerk_review') : []);
     } catch { setApplications([]); } finally { setLoading(false); }
   };
   React.useEffect(() => { load(); }, []);
