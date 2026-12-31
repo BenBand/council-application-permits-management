@@ -628,7 +628,7 @@ const OtherSelect = ({ id, label, value, other, onChange, onOtherChange, options
 };
 
 const ApplicationForm = ({ user }) => {
-  const [form, setForm] = useState({ permitType: '', category: '', plotNumber: '', ward: '', township: '', description: '', size: '', purpose: '', siteId: '', area: '', province: '', zone: '', constituency: '', categoryOther: '', sizeOther: '', purposeOther: '', wardOther: '', townshipOther: '', areaOther: '', zoneOther: '', constituencyOther: '', provinceOther: '' });
+  const [form, setForm] = useState({ permitType: '', permitTypeOther: '', category: '', plotNumber: '', ward: '', township: '', description: '', size: '', purpose: '', siteId: '', area: '', province: '', zone: '', constituency: '', categoryOther: '', sizeOther: '', purposeOther: '', wardOther: '', townshipOther: '', areaOther: '', zoneOther: '', constituencyOther: '', provinceOther: '' });
   const [files, setFiles] = useState([]);
   const [error, setError] = useState('');
   const [sites, setSites] = useState([]);
