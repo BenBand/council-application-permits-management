@@ -1019,6 +1019,7 @@ const ClerkChecklistPage = ({ user }) => {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -1142,7 +1143,7 @@ const ClerkChecklistPage = ({ user }) => {
               </ul>
               {docsComplete && app.stage === 'clerk_review' ? (
                 <>
-                  <button className="btn btn-primary w-100 mb-2" onClick={() => handleAction('accept')}>Accept & Forward to Planner</button>
+                  <button className="btn btn-primary w-100 mb-2" onClick={() => handleAction('accept')} disabled={submitting}>{submitting ? 'Forwarding…' : 'Accept & Forward to Planner'}</button>
                   <button className="btn btn-outline-danger w-100" onClick={() => { const r = prompt('Reason for return:'); if (r) { fetch(`${API}/applications/${id}/clerk-action`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: 'return', clerkNotes: r }) }).then(() => load()); } }}>Return to Applicant</button>
                 </>
               ) : docsComplete ? (
@@ -1254,9 +1255,11 @@ const PlannerReviewPage = ({ user }) => {
   const { id } = useParams();
   const [app, setApp] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [recommendation, setRecommendation] = useState('');
   const [notes, setNotes] = useState('');
   const [previousApplications, setPreviousApplications] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -1272,16 +1275,25 @@ const PlannerReviewPage = ({ user }) => {
 
   if (loading) return <LoadingState text="Loading application…" />;
   if (!app) return <div className="py-4">Not found</div>;
+  if (error) return <div className="py-4"><div className="alert alert-danger">{error}</div><button className="btn btn-primary" onClick={load}>Retry</button></div>;
 
   const handleForward = async () => {
+    if (!recommendation || !notes) {
+      setError('Please select a recommendation and enter technical notes before forwarding.');
+      return;
+    }
     const token = localStorage.getItem('token');
     try {
+      setSubmitting(true);
       const res = await fetch(`${API}/applications/${id}/planner-action`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ action: 'review', recommendation, notes, forwardToDirector: true }),
       });
-      if (res.ok) { window.location.href = '/planner/review/' + id; }
-    } catch { }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        await load();
+      } else { setError(data.error || 'Failed to forward to Director'); }
+    } catch { setError('Failed to connect to server'); } finally { setSubmitting(false); }
   };
 
   const handleReturn = async () => {
@@ -1336,8 +1348,8 @@ const PlannerReviewPage = ({ user }) => {
           </FormField>
           <FormField label="Technical Notes / Reasons" id="notes" as="textarea" value={notes} onChange={(e) => setNotes(e.target.value)} required rows={4} />
           <div className="d-flex gap-2 mt-3">
-            <button className="btn btn-primary" onClick={handleForward}>Forward to Director</button>
-            <button className="btn btn-outline-danger" onClick={handleReturn}>Return to Clerk</button>
+            <button className="btn btn-primary" onClick={handleForward} disabled={submitting}>{submitting ? 'Forwarding…' : 'Forward to Director'}</button>
+            <button className="btn btn-outline-danger" onClick={handleReturn} disabled={submitting}>Return to Clerk</button>
           </div>
         </div>
       </div>
@@ -1439,16 +1451,18 @@ const DirectorDecisionPage = ({ user }) => {
   const handleAction = async (action) => {
     const token = localStorage.getItem('token');
     try {
-      const res = await fetch(`${API}/applications/${id}/director-action`, {
+      setSubmitting(true);
+      setError('');
+      const res = await fetch(`${API}/applications/${id}/clerk-action`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ action, decisionReason, notes }),
+        body: JSON.stringify({ action, clerkNotes: checklist?.clerkNotes || '' }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        load();
-        if (action === 'approve' && data.permit) setPermit(data.permit);
-      } else { alert('Failed'); }
-    } catch { alert('Failed'); }
+        setError('');
+        await load();
+      } else { setError(data.error || 'Failed to ' + (action === 'accept' ? 'forward application' : 'perform action')); }
+    } catch { setError('Failed to connect to server'); } finally { setSubmitting(false); }
   };
 
   return (
