@@ -176,6 +176,53 @@ a:hover {
   border-color: var(--mauve-300);
 }
 
+.btn-outline-danger {
+  color: #dc3545;
+  border-color: #dc3545;
+  background: #fff;
+}
+
+.btn-outline-danger:hover {
+  color: #fff;
+  background: #dc3545;
+  border-color: #dc3545;
+}
+
+.btn-success {
+  --bs-btn-bg: linear-gradient(135deg, #28a745, #1e7e34);
+  --bs-btn-border-color: transparent;
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: linear-gradient(135deg, #218838, #166b28);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-hover-color: #fff;
+  border: 0;
+  box-shadow: 0 8px 20px rgba(40, 167, 69, 0.24);
+}
+
+.btn-danger {
+  background: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #c82333;
+  border-color: #bd2130;
+  color: #fff;
+}
+
+.btn-outline-secondary {
+  color: #6c757d;
+  border-color: #6c757d;
+  background: #fff;
+}
+
+.btn-outline-secondary:hover {
+  color: #fff;
+  background: #6c757d;
+  border-color: #6c757d;
+}
+
 .btn-sm {
   border-radius: 10px;
   padding: 0.35rem 0.7rem;

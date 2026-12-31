@@ -1140,11 +1140,13 @@ const ClerkChecklistPage = ({ user }) => {
                 {documents.length === 0 && <li className="list-group-item text-muted">None yet.</li>}
                 {documents.map((d, i) => <li key={i} className="list-group-item">{d.name} <span className="badge bg-secondary float-end">{d.type}</span></li>)}
               </ul>
-              {docsComplete ? (
+              {docsComplete && app.stage === 'clerk_review' ? (
                 <>
                   <button className="btn btn-primary w-100 mb-2" onClick={() => handleAction('accept')}>Accept & Forward to Planner</button>
                   <button className="btn btn-outline-danger w-100" onClick={() => { const r = prompt('Reason for return:'); if (r) { fetch(`${API}/applications/${id}/clerk-action`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: 'return', clerkNotes: r }) }).then(() => load()); } }}>Return to Applicant</button>
                 </>
+              ) : docsComplete ? (
+                <button className="btn btn-outline-secondary w-100" disabled>Already processed ({app.stage})</button>
               ) : (
                 <button className="btn btn-outline-secondary w-100" disabled>Complete checklist first</button>
               )}
