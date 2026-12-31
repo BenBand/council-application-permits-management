@@ -1012,7 +1012,8 @@ const ClerkChecklistPage = ({ user }) => {
         // updateChecklist PATCHes; no need to call load() which would reset it.
         setError('');
         if (action === 'accept') {
-          setError('Application forwarded to planner successfully');
+          // Success - clear error and allow natural UI flow
+          // Application has been forwarded; component will re-render with updated data
         }
       } else { setError(data.error || 'Failed to ' + (action === 'accept' ? 'forward application' : 'perform action')); }
     } catch { setError('Failed to connect to server'); }
