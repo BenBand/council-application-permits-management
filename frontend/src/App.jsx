@@ -755,22 +755,82 @@ const ApplicationForm = ({ user }) => {
 
 <form onSubmit={handleSubmit} className="row g-3 mb-4">
         <div className="col-md-6 mt-3">
-          <OtherSelect id="app-type" label="Permit Type" value={form.permitType} other={form.permitTypeOther}
-            onChange={(v) => setForm({ ...form, permitType: v, permitTypeOther: v === '__other__' ? '' : form.permitTypeOther })}
-            onOtherChange={(v) => setForm({ ...form, permitTypeOther: v })}
-            options={['Building Permit', 'Trading Licence', 'Land Allocation']} placeholder="Select type" required />
+          <label className="form-label">Permit Type <span className="form-required">*</span></label>
+          <select className="form-select" value={form.permitType} onChange={e => setForm(prev => ({ ...prev, permitType: e.target.value }))} required>
+            <option value="">Select type</option>
+            <option value="Building Permit">Building Permit</option>
+            <option value="Trading Licence">Trading Licence</option>
+            <option value="Land Allocation">Land Allocation</option>
+            <option value="__other__">Others…</option>
+          </select>
+          {form.permitType === '__other__' && (
+            <input className="form-control mt-2" value={form.permitTypeOther} placeholder="Enter permit type" onChange={e => setForm(prev => ({ ...prev, permitTypeOther: e.target.value }))} />
+          )}
         </div>
         <div className="col-md-6 mt-3">
           <OtherSelect id="app-category" label="Category" value={form.category} other={form.categoryOther}
-            onChange={(v) => setForm({ ...form, category: v, categoryOther: v === '__other__' ? '' : form.categoryOther })}
-            onOtherChange={(v) => setForm({ ...form, categoryOther: v })}
+            onChange={(v) => setForm(prev => ({ ...prev, category: v, categoryOther: v === '__other__' ? '' : prev.categoryOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, categoryOther: v }))}
             options={['Residential', 'Commercial', 'Industrial', 'Agricultural', 'Public/Government', 'Mixed Use']}
             placeholder="Select category" />
         </div>
-        <div className="col-md-6"><label className="form-label">Plot Number</label><input className="form-control" value={form.plotNumber} onChange={e => setForm({ ...form, plotNumber: e.target.value })} /></div>
+        <div className="col-md-6"><label className="form-label">Plot Number</label><input className="form-control" value={form.plotNumber} onChange={e => setForm(prev => ({ ...prev, plotNumber: e.target.value }))} /></div>
         <div className="col-md-6 mt-3">
           <label className="form-label">Site</label>
-          <input className="form-control" value={mapSelected ? (mapSelected.name || mapSelected.area || form.siteId || '') : form.siteId} readOnly />
+          <select className="form-select" value={form.siteId} onChange={e => setForm(prev => ({ ...prev, siteId: e.target.value }))}>
+            <option value="">No site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </div>
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-ward" label="Ward" value={form.ward} other={form.wardOther}
+            onChange={(v) => setForm(prev => ({ ...prev, ward: v, wardOther: v === '__other__' ? '' : prev.wardOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, wardOther: v }))}
+            options={locOptions('ward')} placeholder="Select ward" />
+        </div>
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-township" label="Township" value={form.township} other={form.townshipOther}
+            onChange={(v) => setForm(prev => ({ ...prev, township: v, townshipOther: v === '__other__' ? '' : prev.townshipOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, townshipOther: v }))}
+            options={locOptions('township')} placeholder="Select township" />
+        </div>
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-area" label="Area / Place" value={form.area} other={form.areaOther}
+            onChange={(v) => setForm(prev => ({ ...prev, area: v, areaOther: v === '__other__' ? '' : prev.areaOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, areaOther: v }))}
+            options={locOptions('area')} placeholder="Select area" />
+        </div>
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-province" label="Province" value={form.province} other={form.provinceOther}
+            onChange={(v) => setForm(prev => ({ ...prev, province: v, provinceOther: v === '__other__' ? '' : prev.provinceOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, provinceOther: v }))}
+            options={ZAMBIA_PROVINCES.map(p => p.name)} placeholder="Select province" />
+        </div>
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-zone" label="Zone" value={form.zone} other={form.zoneOther}
+            onChange={(v) => setForm(prev => ({ ...prev, zone: v, zoneOther: v === '__other__' ? '' : prev.zoneOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, zoneOther: v }))}
+            options={['Zone A', 'Zone B', 'Zone C', 'Zone D', 'Zone E']} placeholder="Select zone" />
+        </div>
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-constituency" label="Constituency" value={form.constituency} other={form.constituencyOther}
+            onChange={(v) => setForm(prev => ({ ...prev, constituency: v, constituencyOther: v === '__other__' ? '' : prev.constituencyOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, constituencyOther: v }))}
+            options={locOptions('constituency')} placeholder="Select constituency" />
+        </div>
+        <FormField label="Description" id="app-description" as="textarea" value={form.description} onChange={(e) => setForm(prev => ({ ...prev, description: e.target.value }))} required rows={3} />
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-size" label="Size" value={form.size} other={form.sizeOther}
+            onChange={(v) => setForm(prev => ({ ...prev, size: v, sizeOther: v === '__other__' ? '' : prev.sizeOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, sizeOther: v }))}
+            options={['Under 500 sqm', '500–1,000 sqm', '1,000–5,000 sqm', '5,000–20,000 sqm', 'Over 20,000 sqm']}
+            placeholder="Select size" />
+        </div>
+        <div className="col-md-6 mt-3">
+          <OtherSelect id="app-purpose" label="Purpose" value={form.purpose} other={form.purposeOther}
+            onChange={(v) => setForm(prev => ({ ...prev, purpose: v, purposeOther: v === '__other__' ? '' : prev.purposeOther }))}
+            onOtherChange={(v) => setForm(prev => ({ ...prev, purposeOther: v }))}
+            options={['Residential', 'Commercial', 'Industrial', 'Agricultural', 'Public/Government', 'Mixed Use']}
+            placeholder="Select purpose" />
         </div>
         <div className="col-12"><label className="form-label">Supporting Documents</label><input type="file" className="form-control" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" onChange={(e) => setFiles(Array.from(e.target.files || []))} /></div>
         <div className="col-12"><button className="btn btn-primary w-100" type="submit">{user.role === 'clerk' ? 'Register Application' : 'Submit Application'}</button></div>
